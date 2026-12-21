@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>IronTrack — Трекер тренировок</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IronTrack" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            tg: {
+              bg: '#0b1120',
+              card: '#131c31',
+              card2: '#1a2640',
+              border: '#24324d',
+              accent: '#2ea6ff',
+              accentDark: '#1c8adb',
+              green: '#22c55e',
+              amber: '#f59e0b',
+              red: '#ef4444',
+              muted: '#8ea0bc'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    html.dark body { background-color: #0b1120; color: #f1f5f9; }
+    html:not(.dark) body { background-color: #f1f5f9; color: #0f172a; }
+    .safe-pb { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px)); }
+    .nav-safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .set-row-done {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.2s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .pop-in { animation: popIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-200">
+  <div id="app" class="mx-auto max-w-lg min-h-screen flex flex-col relative">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-tg-bg/85 border-b border-slate-200 dark:border-tg-border px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-tight tracking-tight truncate">IronTrack</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-tg-muted truncate">Тренировки А · Б · В</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sheets-settings" type="button" title="Google Таблицы" class="relative p-2 rounded-xl border border-slate-200 dark:border-tg-border bg-slate-100 dark:bg-tg-card hover:bg-slate-200 dark:hover:bg-tg-card2 transition">
+          <i data-lucide="sheet" class="w-4 h-4 text-emerald-500"></i>
+          <span id="sheets-status-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-tg-card"></span>
+        </button>
+        <button id="btn-theme-toggle" type="button" title="Сменить тему" class="p-2 rounded-xl border border-slate-200 dark:border-tg-border bg-slate-100 dark:bg-tg-card hover:bg-slate-200 dark:hover:bg-tg-card2 transition">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main id="main-content" class="flex-1 px-4 pt-4 safe-pb space-y-4">
+      <!-- Dynamic view rendered here -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white/95 dark:bg-tg-card/95 backdrop-blur-md border-t border-slate-200 dark:border-tg-border nav-safe-pb">
+      <div class="grid grid-cols-4 h-16">
+        <button data-tab="workout" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <i data-lucide="flame" class="w-5 h-5"></i>
+          <span>Тренировка</span>
+        </button>
+        <button data-tab="templates" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <i data-lucide="layout-list" class="w-5 h-5"></i>
+          <span>Программы</span>
+        </button>
+        <button data-tab="history" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span>История</span>
+        </button>
+        <button data-tab="progress" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span>Прогресс</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div id="modal-card" class="w-full sm:max-w-md max-h-[88vh] bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden pop-in">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl max-w-[90vw] text-center pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Telegram WebApp Safe Init ----------
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {}
+      }
+      function haptic(type) {
+        try {
+          if (tg && tg.HapticFeedback) {
+            if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+            else tg.HapticFeedback.impactOccurred(type || 'light');
+          }
+        } catch (e) {}
+      }
+
+      // ---------- Storage Keys & Helpers ----------
+      const STORAGE_KEY = 'irontrack_state_v3_exact';
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            activeWorkout: state.activeWorkout,
+            templates: state.templates,
+            history: state.history,
+            customExercises: state.customExercises,
+            sheetsUrl: state.sheetsUrl,
+            sheetsAutoSync: state.sheetsAutoSync
+          }));
+        } catch (e) {}
+      }
+
+      // ---------- User's Exact Plan (Тренировка А / Б / В) ----------
+      const MUSCLE_GROUPS = ['Все', 'Грудь', 'Спина', 'Ноги', 'Ягодицы', 'Плечи', 'Руки', 'Кор'];
+      const BASE_EXERCISES = [
+        { name: 'Жим штанги лежа', group: 'Грудь' },
+        { name: 'Тяга Т-грифа широким хватом', group: 'Спина' },
+        { name: 'Гакк-присед', group: 'Ноги' },
+        { name: 'Разведение ног в тренажере (на ягодицы)', group: 'Ягодицы' },
+        { name: 'Махи гантелями в стороны (средняя дельта)', group: 'Плечи' },
+        { name: 'Разгибание рук из-за головы на трицепс (EZ-штанга / гантель / блок)', group: 'Руки' },
+        { name: 'Вертикальная тяга верхнего блока широким хватом', group: 'Спина' },
+        { name: 'Жим гантелей на наклонной скамье (30°)', group: 'Грудь' },
+        { name: 'Сгибание ног в тренажере', group: 'Ноги' },
+        { name: 'Горизонтальная тяга с упором в грудь', group: 'Спина' },
+        { name: 'Махи гантелями в стороны', group: 'Плечи' },
+        { name: 'Сгибания рук на бицепс', group: 'Руки' },
+        { name: 'Жим гантелей сидя (на плечи)', group: 'Плечи' },
+        { name: 'Тяга верхнего блока узким / параллельным хватом', group: 'Спина' },
+        { name: 'Разгибание ног в тренажере', group: 'Ноги' },
+        { name: 'Сведение рук в тренажере («Бабочка»)', group: 'Грудь' },
+        { name: '«Молотки» с гантелями', group: 'Руки' },
+        { name: 'Разгибание рук на трицепс в блоке', group: 'Руки' },
+        { name: 'Скручивания на пресс', group: 'Кор' },
+        { name: 'Планка (сек)', group: 'Кор' }
+      ];
+
+      function makeId() {
+        return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      const DEFAULT_TEMPLATES = [
+        {
+          id: 'tpl_day_a',
+          shortLabel: 'Трен. А',
+          dayLabel: '6 упр.',
+          name: 'Тренировка А',
+          subtitle: 'База: 6–10 · Изоляция: 12–20',
+          custom: false,
+          exercises: [
+            { name: 'Жим штанги лежа', group: 'Грудь', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Тяга Т-грифа широким хватом', group: 'Спина', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Гакк-присед', group: 'Ноги', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Разведение ног в тренажере (на ягодицы)', group: 'Ягодицы', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: 'Махи гантелями в стороны (средняя дельта)', group: 'Плечи', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: 'Разгибание рук из-за головы на трицепс (EZ-штанга / гантель / блок)', group: 'Руки', defaultSets: 4, defaultReps: 12, targetReps: '12–15', defaultWeight: 0, note: '' }
+          ]
+        },
+        {
+          id: 'tpl_day_b',
+          shortLabel: 'Трен. Б',
+          dayLabel: '6 упр.',
+          name: 'Тренировка Б',
+          subtitle: 'База: 6–10 · Изоляция: 12–20',
+          custom: false,
+          exercises: [
+            { name: 'Вертикальная тяга верхнего блока широким хватом', group: 'Спина', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Жим гантелей на наклонной скамье (30°)', group: 'Грудь', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Сгибание ног в тренажере', group: 'Ноги', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: 'Горизонтальная тяга с упором в грудь', group: 'Спина', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Махи гантелями в стороны', group: 'Плечи', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: 'Сгибания рук на бицепс', group: 'Руки', defaultSets: 4, defaultReps: 12, targetReps: '12–15', defaultWeight: 0, note: '' }
+          ]
+        },
+        {
+          id: 'tpl_day_c',
+          shortLabel: 'Трен. В',
+          dayLabel: '6 упр.',
+          name: 'Тренировка В',
+          subtitle: 'База: 6–10 · Изоляция: 12–20',
+          custom: false,
+          exercises: [
+            { name: 'Жим гантелей сидя (на плечи)', group: 'Плечи', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Тяга верхнего блока узким / параллельным хватом', group: 'Спина', defaultSets: 4, defaultReps: 8, targetReps: '6–10', defaultWeight: 0, note: '' },
+            { name: 'Разгибание ног в тренажере', group: 'Ноги', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: 'Сведение рук в тренажере («Бабочка»)', group: 'Грудь', defaultSets: 4, defaultReps: 15, targetReps: '12–20', defaultWeight: 0, note: '' },
+            { name: '«Молотки» с гантелями', group: 'Руки', defaultSets: 4, defaultReps: 12, targetReps: '12–15', defaultWeight: 0, note: '' },
+            { name: 'Разгибание рук на трицепс в блоке', group: 'Руки', defaultSets: 4, defaultReps: 12, targetReps: '12–15', defaultWeight: 0, note: '' }
+          ]
+        }
+      ];
+
+      function getDefaultTemplateForToday() {
+        const wd = new Date().getDay();
+        if (wd === 3) return DEFAULT_TEMPLATES[1];
+        if (wd === 5) return DEFAULT_TEMPLATES[2];
+        return DEFAULT_TEMPLATES[0];
+      }
+
+      function buildWorkoutFromTemplate(tpl) {
+        return {
+          id: makeId(),
+          templateId: tpl.id || null,
+          name: tpl.name,
+          startedAt: null,
+          elapsedSec: 0,
+          isRunning: false,
+          exercises: tpl.exercises.map(ex => ({
+            id: makeId(),
+            name: ex.name,
+            group: ex.group || 'Другое',
+            targetReps: ex.targetReps || String(ex.defaultReps ?? 10),
+            note: ex.note || '',
+            sets: Array.from({ length: ex.defaultSets || 4 }, () => ({
+              id: makeId(),
+              weight: ex.defaultWeight ?? 0,
+              reps: ex.defaultReps ?? 10,
+              done: false
+            }))
+          }))
+        };
+      }
+
+      // ---------- Initial App State ----------
+      const saved = loadState();
+      const state = {
+        activeTab: 'workout',
+        theme: saved?.theme || (tg && tg.colorScheme === 'light' ? 'light' : 'dark'),
+        templates: Array.isArray(saved?.templates) && saved.templates.length ? saved.templates : DEFAULT_TEMPLATES,
+        history: Array.isArray(saved?.history) ? saved.history : [],
+        customExercises: Array.isArray(saved?.customExercises) ? saved.customExercises : [],
+        activeWorkout: saved?.activeWorkout || buildWorkoutFromTemplate(getDefaultTemplateForToday()),
+        sheetsUrl: typeof saved?.sheetsUrl === 'string' ? saved.sheetsUrl : '',
+        sheetsAutoSync: saved?.sheetsAutoSync !== false,
+        selectedProgressExercise: null,
+        workoutIntervalId: null,
+        charts: { weight: null, volume: null }
+      };
+
+      // ---------- Theme & Audio ----------
+      function applyTheme() {
+        const html = document.documentElement;
+        if (state.theme === 'dark') html.classList.add('dark');
+        else html.classList.remove('dark');
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) btn.innerHTML = `<i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+        updateSheetsStatusDot();
+        refreshIcons();
+      }
+
+      // ---------- Helpers ----------
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      }
+
+      function formatDateRu(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function getAllExercisesCatalog() {
+        return [...BASE_EXERCISES, ...state.customExercises];
+      }
+
+      function calcWorkoutStats(w) {
+        let totalSets = 0;
+        let doneSets = 0;
+        let volume = 0;
+        (w.exercises || []).forEach(ex => {
+          (ex.sets || []).forEach(s => {
+            totalSets += 1;
+            if (s.done) {
+              doneSets += 1;
+              const wt = Number(s.weight) || 0;
+              const rp = Number(s.reps) || 0;
+              volume += wt * rp;
+            }
+          });
+        });
+        return { exercises: (w.exercises || []).length, totalSets, doneSets, volume: Math.round(volume) };
+      }
+
+      function getExercisePR(name) {
+        let maxW = 0;
+        state.history.forEach(h => {
+          (h.exercises || []).forEach(ex => {
+            if (ex.name === name) {
+              (ex.sets || []).forEach(s => {
+                if (s.done && (Number(s.weight) || 0) > maxW) maxW = Number(s.weight) || 0;
+              });
+            }
+          });
+        });
+        return maxW;
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden', 'opacity-0');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.add('opacity-0');
+          setTimeout(() => el.classList.add('hidden'), 200);
+        }, 2200);
+      }
+
+      function formatWorkoutForClipboard(h) {
+        const lines = [];
+        lines.push(`${h.name}`);
+        lines.push(`Дата: ${formatDateRu(h.date)} · Время: ${formatDuration(h.durationSec)}`);
+        lines.push(`Подходы: ${h.stats?.doneSets || 0} · Тоннаж: ${(h.stats?.volume || 0).toLocaleString('ru-RU')} кг`);
+        lines.push('');
+        (h.exercises || []).forEach((ex, i) => {
+          lines.push(`${i + 1}. ${ex.name}`);
+          (ex.sets || []).forEach((st, idx) => {
+            const w = Number(st.weight) || 0;
+            const r = Number(st.reps) || 0;
+            lines.push(`   ${idx + 1}) ${w > 0 ? w + ' кг' : 'свой вес'} × ${r}`);
+          });
+        });
+        if (h.note) {
+          lines.push('');
+          lines.push(`Заметка: ${h.note}`);
+        }
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        function fallbackCopy() {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) {
+              haptic('success');
+              showToast(successMsg || 'Скопировано в буфер обмена');
+            } else {
+              showToast('Не удалось скопировать текст');
+            }
+          } catch (e) {
+            showToast('Не удалось скопировать текст');
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(() => {
+            haptic('success');
+            showToast(successMsg || 'Скопировано в буфер обмена');
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // ---------- Google Sheets Sync (Apps Script) ----------
+      const APPS_SCRIPT_CODE = `const SHEET_NAME = 'Тренировки';
+const HEADERS = ['ID тренировки', 'Дата (ISO)', 'Дата', 'Тренировка', 'Время (сек)', 'Упражнение', 'Группа', 'Подход', 'Вес (кг)', 'Повторения', 'Тоннаж сета', 'Заметка'];
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const sh = getSheet();
+    const records = Array.isArray(payload.records) ? payload.records : (payload.record ? [payload.record] : []);
+    const existingIds = new Set();
+    const lastRow = sh.getLastRow();
+    if (lastRow > 1) {
+      sh.getRange(2, 1, lastRow - 1, 1).getValues().forEach(r => {
+        if (r[0]) existingIds.add(String(r[0]));
+      });
+    }
+    const rows = [];
+    records.forEach(h => {
+      if (!h || !h.id || existingIds.has(String(h.id))) return;
+      const dateShort = h.date ? h.date.slice(0, 10) : '';
+      (h.exercises || []).forEach(ex => {
+        (ex.sets || []).forEach((st, idx) => {
+          const w = Number(st.weight) || 0;
+          const r = Number(st.reps) || 0;
+          rows.push([
+            h.id, h.date || '', dateShort, h.name || '', Number(h.durationSec) || 0,
+            ex.name || '', ex.group || '', idx + 1, w, r, Math.round(w * r), h.note || ''
+          ]);
+        });
+      });
+    });
+    if (rows.length > 0) {
+      sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, addedRows: rows.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  try {
+    const sh = getSheet();
+    const lastRow = sh.getLastRow();
+    if (lastRow <= 1) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, records: [] }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const values = sh.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+    const map = {};
+    values.forEach(row => {
+      const id = String(row[0] || '');
+      if (!id) return;
+      if (!map[id]) {
+        map[id] = {
+          id,
+          date: row[1] instanceof Date ? row[1].toISOString() : String(row[1] || ''),
+          name: String(row[3] || ''),
+          durationSec: Number(row[4]) || 0,
+          note: String(row[11] || ''),
+          exercisesMap: {}
+        };
+      }
+      const exName = String(row[5] || '');
+      if (!exName) return;
+      if (!map[id].exercisesMap[exName]) {
+        map[id].exercisesMap[exName] = { name: exName, group: String(row[6] || 'Другое'), sets: [] };
+      }
+      map[id].exercisesMap[exName].sets.push({ weight: Number(row[8]) || 0, reps: Number(row[9]) || 0, done: true });
+    });
+    const records = Object.values(map).map(item => {
+      const exercises = Object.values(item.exercisesMap);
+      let doneSets = 0, volume = 0;
+      exercises.forEach(ex => ex.sets.forEach(s => { doneSets += 1; volume += s.weight * s.reps; }));
+      return {
+        id: item.id, name: item.name, date: item.date, durationSec: item.durationSec, note: item.note,
+        stats: { exercises: exercises.length, totalSets: doneSets, doneSets, volume: Math.round(volume) },
+        exercises
+      };
+    }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, records }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+      function updateSheetsStatusDot() {
+        const dot = document.getElementById('sheets-status-dot');
+        if (!dot) return;
+        dot.classList.toggle('hidden', !state.sheetsUrl);
+      }
+
+      function isValidSheetsUrl(url) {
+        return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test((url || '').trim());
+      }
+
+      async function pushRecordsToSheets(records) {
+        if (!isValidSheetsUrl(state.sheetsUrl)) {
+          return { ok: false, error: 'Укажите корректную ссылку Apps Script (.../exec)' };
+        }
+        try {
+          const res = await fetch(state.sheetsUrl.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ records })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) return { ok: false, error: data?.error || 'Ошибка ответа таблицы' };
+          return data;
+        } catch (e) {
+          return { ok: false, error: 'Нет доступа к таблице. Проверьте URL и доступ «Все» в Apps Script.' };
+        }
+      }
+
+      async function pullRecordsFromSheets() {
+        if (!isValidSheetsUrl(state.sheetsUrl)) {
+          return { ok: false, error: 'Укажите корректную ссылку Apps Script (.../exec)' };
+        }
+        try {
+          const res = await fetch(state.sheetsUrl.trim(), { method: 'GET' });
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.records)) {
+            return { ok: false, error: data?.error || 'Не удалось прочитать данные' };
+          }
+          return data;
+        } catch (e) {
+          return { ok: false, error: 'Нет доступа к таблице. Проверьте URL и доступ «Все» в Apps Script.' };
+        }
+      }
+
+      function openSheetsModal() {
+        openModal(`
+          <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <i data-lucide="sheet" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold leading-tight">Google Таблицы</h3>
+                <p class="text-[11px] text-slate-500 dark:text-tg-muted">Синхронизация через Apps Script</p>
+              </div>
+            </div>
+            <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-4 space-y-3.5 overflow-y-auto flex-1 text-xs">
+            <div class="space-y-1.5">
+              <label for="sheets-url-input" class="font-semibold text-slate-600 dark:text-slate-300">URL веб-приложения Apps Script</label>
+              <input id="sheets-url-input" type="url" value="${escapeHtml(state.sheetsUrl)}" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+            </div>
+
+            <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border cursor-pointer">
+              <span class="font-medium text-slate-700 dark:text-slate-200">Авто-отправка после завершения тренировки</span>
+              <input id="sheets-autosync-chk" type="checkbox" ${state.sheetsAutoSync ? 'checked' : ''} class="rounded accent-emerald-500 w-4 h-4" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-sheets-save" type="button" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition">Сохранить</button>
+              <button id="btn-sheets-push" type="button" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-tg-accent font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Выгрузить всё
+              </button>
+            </div>
+
+            <button id="btn-sheets-pull" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i> Загрузить историю из таблицы
+            </button>
+
+            <div id="sheets-feedback" class="hidden p-2.5 rounded-xl text-[11px] font-medium"></div>
+
+            <div class="pt-2 border-t border-slate-200 dark:border-tg-border space-y-2">
+              <div class="font-bold text-slate-700 dark:text-slate-200">Как подключить за 2 минуты:</div>
+              <ol class="list-decimal list-inside space-y-1 text-slate-500 dark:text-tg-muted leading-relaxed">
+                <li>Создайте новую Google Таблицу.</li>
+                <li>Откройте <b>Расширения → Apps Script</b>.</li>
+                <li>Вставьте код ниже и сохраните.</li>
+                <li>Нажмите <b>Развернуть → Новое развёртывание → Веб-приложение</b>.</li>
+                <li>У кого есть доступ: выберите <b>Все</b>.</li>
+                <li>Скопируйте ссылку <code>.../exec</code> и вставьте выше.</li>
+              </ol>
+              <button id="btn-copy-apps-script" type="button" class="w-full py-2 rounded-xl border border-dashed border-emerald-500/50 text-emerald-600 dark:text-emerald-400 font-bold hover:bg-emerald-500/10 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Скопировать код Apps Script
+              </button>
+            </div>
+          </div>
+        `, card => {
+          card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+          const urlInput = card.querySelector('#sheets-url-input');
+          const autoChk = card.querySelector('#sheets-autosync-chk');
+          const feedback = card.querySelector('#sheets-feedback');
+
+          function setFeedback(msg, isError) {
+            feedback.textContent = msg;
+            feedback.className = 'p-2.5 rounded-xl text-[11px] font-medium ' + (isError
+              ? 'bg-red-500/10 text-red-500 border border-red-500/30'
+              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30');
+          }
+
+          card.querySelector('#btn-sheets-save').addEventListener('click', () => {
+            const val = urlInput.value.trim();
+            if (val && !isValidSheetsUrl(val)) {
+              setFeedback('Ссылка должна начинаться с https://script.google.com/macros/s/ и заканчиваться на /exec', true);
+              return;
+            }
+            state.sheetsUrl = val;
+            state.sheetsAutoSync = !!autoChk.checked;
+            saveState();
+            updateSheetsStatusDot();
+            haptic('success');
+            setFeedback(val ? 'Настройки Google Таблицы сохранены' : 'Подключение к таблице отключено', false);
+          });
+
+          card.querySelector('#btn-sheets-push').addEventListener('click', async () => {
+            const val = urlInput.value.trim();
+            if (val) state.sheetsUrl = val;
+            state.sheetsAutoSync = !!autoChk.checked;
+            saveState();
+            updateSheetsStatusDot();
+            if (state.history.length === 0) {
+              setFeedback('История пуста — сначала завершите тренировку или загрузите демо-данные', true);
+              return;
+            }
+            setFeedback('Отправка данных в Google Таблицу...', false);
+            const res = await pushRecordsToSheets(state.history);
+            if (res.ok) {
+              haptic('success');
+              setFeedback(`Готово! Добавлено строк: ${res.addedRows ?? 0}`, false);
+            } else {
+              setFeedback(res.error || 'Не удалось отправить данные', true);
+            }
+          });
+
+          card.querySelector('#btn-sheets-pull').addEventListener('click', async () => {
+            const val = urlInput.value.trim();
+            if (val) state.sheetsUrl = val;
+            saveState();
+            updateSheetsStatusDot();
+            setFeedback('Загрузка истории из таблицы...', false);
+            const res = await pullRecordsFromSheets();
+            if (!res.ok) {
+              setFeedback(res.error || 'Ошибка загрузки', true);
+              return;
+            }
+            const existingIds = new Set(state.history.map(h => h.id));
+            let added = 0;
+            res.records.forEach(r => {
+              if (!existingIds.has(r.id)) {
+                state.history.push(r);
+                added += 1;
+              }
+            });
+            state.history.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            saveState();
+            haptic('success');
+            setFeedback(`Загружено новых тренировок: ${added} (всего в таблице: ${res.records.length})`, false);
+            render();
+          });
+
+          card.querySelector('#btn-copy-apps-script').addEventListener('click', () => {
+            copyTextToClipboard(APPS_SCRIPT_CODE, 'Код Apps Script скопирован!');
+          });
+        });
+      }
+
+      // ---------- Timers ----------
+      function syncWorkoutInterval() {
+        if (state.workoutIntervalId) {
+          clearInterval(state.workoutIntervalId);
+          state.workoutIntervalId = null;
+        }
+        if (state.activeWorkout.isRunning) {
+          state.workoutIntervalId = setInterval(() => {
+            state.activeWorkout.elapsedSec = (state.activeWorkout.elapsedSec || 0) + 1;
+            const el = document.getElementById('workout-timer-display');
+            if (el) el.textContent = formatDuration(state.activeWorkout.elapsedSec);
+            if (state.activeWorkout.elapsedSec % 5 === 0) saveState();
+          }, 1000);
+        }
+      }
+
+      // ---------- Modals ----------
+      function openModal(html, onBind) {
+        const root = document.getElementById('modal-root');
+        const card = document.getElementById('modal-card');
+        card.innerHTML = html;
+        root.classList.remove('hidden');
+        refreshIcons();
+        if (typeof onBind === 'function') onBind(card);
+      }
+
+      function closeModal() {
+        document.getElementById('modal-root').classList.add('hidden');
+        document.getElementById('modal-card').innerHTML = '';
+      }
+
+      document.getElementById('modal-root').addEventListener('click', e => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      // ---------- Navigation ----------
+      function setTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-sky-500', active);
+          btn.classList.toggle('dark:text-tg-accent', active);
+          btn.classList.toggle('text-slate-400', !active);
+          btn.classList.toggle('dark:text-tg-muted', !active);
+        });
+        render();
+      }
+
+      // ---------- View: Workout ----------
+      function renderWorkoutView(container) {
+        const w = state.activeWorkout;
+        const stats = calcWorkoutStats(w);
+        const pct = stats.totalSets ? Math.round((stats.doneSets / stats.totalSets) * 100) : 0;
+
+        container.innerHTML = `
+          <div class="fade-up space-y-4">
+            <!-- Workout Hero Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-sky-600 via-blue-600 to-indigo-700 text-white p-4 shadow-lg shadow-blue-900/25">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] uppercase tracking-wider text-sky-100/80 font-semibold">Текущая тренировка</div>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <h2 id="workout-title-text" class="text-xl font-extrabold truncate">${escapeHtml(w.name)}</h2>
+                    <button id="btn-rename-workout" type="button" class="p-1 rounded-lg bg-white/15 hover:bg-white/25 transition shrink-0" title="Переименовать">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <button id="btn-toggle-timer" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold tabular-nums transition shrink-0">
+                  <i data-lucide="${w.isRunning ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                  <span id="workout-timer-display">${formatDuration(w.elapsedSec)}</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                <div class="rounded-2xl bg-white/12 px-3 py-2 backdrop-blur-xs">
+                  <div class="text-[10px] text-sky-100/80">Подходы</div>
+                  <div class="text-base font-bold tabular-nums">${stats.doneSets}/${stats.totalSets}</div>
+                </div>
+                <div class="rounded-2xl bg-white/12 px-3 py-2 backdrop-blur-xs">
+                  <div class="text-[10px] text-sky-100/80">Тоннаж</div>
+                  <div class="text-base font-bold tabular-nums">${stats.volume.toLocaleString('ru-RU')} кг</div>
+                </div>
+                <div class="rounded-2xl bg-white/12 px-3 py-2 backdrop-blur-xs">
+                  <div class="text-[10px] text-sky-100/80">Прогресс</div>
+                  <div class="text-base font-bold tabular-nums">${pct}%</div>
+                </div>
+              </div>
+
+              <div class="mt-3 h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-300 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Quick Split Switcher (Тренировка А / Б / В) -->
+            <div class="grid grid-cols-3 gap-2">
+              ${state.templates.slice(0, 3).map(tpl => {
+                const isActive = w.templateId === tpl.id || w.name === tpl.name;
+                return `
+                  <button data-quick-tpl="${tpl.id}" type="button" class="py-2 px-2.5 rounded-2xl border text-center transition ${
+                    isActive
+                      ? 'bg-sky-500/15 border-sky-500 text-sky-600 dark:text-tg-accent shadow-xs'
+                      : 'bg-white dark:bg-tg-card border-slate-200 dark:border-tg-border text-slate-600 dark:text-tg-muted hover:border-sky-400'
+                  }">
+                    <div class="text-xs font-bold leading-tight">${escapeHtml(tpl.shortLabel || tpl.name)}</div>
+                    <div class="text-[10px] opacity-80 mt-0.5">${escapeHtml(tpl.dayLabel || 'Сплит')}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Exercises List -->
+            <div id="exercises-list" class="space-y-3">
+              ${w.exercises.length === 0 ? `
+                <div class="rounded-2xl border border-dashed border-slate-300 dark:border-tg-border p-8 text-center">
+                  <i data-lucide="dumbbell" class="w-8 h-8 mx-auto text-slate-400 dark:text-tg-muted mb-2"></i>
+                  <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Упражнений пока нет</p>
+                  <p class="text-xs text-slate-400 dark:text-tg-muted mt-1">Добавьте упражнение ниже или выберите программу</p>
+                </div>
+              ` : w.exercises.map((ex, exIdx) => {
+                const pr = getExercisePR(ex.name);
+                return `
+                  <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border overflow-hidden shadow-xs">
+                    <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-tg-border/70">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold text-sky-500">${exIdx + 1}.</span>
+                          <h3 class="text-sm font-bold truncate">${escapeHtml(ex.name)}</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 dark:text-tg-muted">
+                          <span>${escapeHtml(ex.group)}</span>
+                          ${ex.targetReps ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-300 font-semibold text-[10px]">${ex.sets.length}×${escapeHtml(ex.targetReps)}</span>` : ''}
+                          ${pr > 0 ? `<span class="inline-flex items-center gap-1 text-amber-500 font-semibold"><i data-lucide="trophy" class="w-3 h-3"></i>PR: ${pr} кг</span>` : ''}
+                        </div>
+                        ${ex.note ? `<div class="text-[10px] text-slate-400 dark:text-slate-400 mt-1 italic">${escapeHtml(ex.note)}</div>` : ''}
+                      </div>
+                      <button data-remove-ex="${ex.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition shrink-0" title="Удалить упражнение">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+
+                    <div class="p-3 space-y-2">
+                      <div class="grid grid-cols-12 gap-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-tg-muted">
+                        <div class="col-span-2 text-center">Сет</div>
+                        <div class="col-span-4 text-center">Вес (кг)</div>
+                        <div class="col-span-3 text-center">Повт.</div>
+                        <div class="col-span-3 text-center">Готово</div>
+                      </div>
+
+                      ${ex.sets.map((s, sIdx) => `
+                        <div class="grid grid-cols-12 gap-2 items-center p-1.5 rounded-xl border transition ${s.done ? 'set-row-done' : 'border-slate-100 dark:border-tg-border/60 bg-slate-50/70 dark:bg-tg-bg/40'}">
+                          <div class="col-span-2 flex items-center justify-center gap-1">
+                            <span class="text-xs font-bold tabular-nums">${sIdx + 1}</span>
+                            ${ex.sets.length > 1 ? `<button data-remove-set="${ex.id}:${s.id}" type="button" class="text-slate-300 dark:text-slate-600 hover:text-red-400 p-0.5" title="Убрать подход"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                          </div>
+                          <div class="col-span-4">
+                            <input data-input-set="${ex.id}:${s.id}:weight" type="number" inputmode="decimal" step="0.5" min="0" value="${s.weight}"
+                              class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
+                          </div>
+                          <div class="col-span-3">
+                            <input data-input-set="${ex.id}:${s.id}:reps" type="number" inputmode="numeric" step="1" min="0" value="${s.reps}"
+                              class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
+                          </div>
+                          <div class="col-span-3 flex justify-center">
+                            <button data-toggle-set="${ex.id}:${s.id}" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center transition ${
+                              s.done
+                                ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30'
+                                : 'bg-slate-200 dark:bg-tg-card2 text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-600'
+                            }">
+                              <i data-lucide="check" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `).join('')}
+
+                      <button data-add-set="${ex.id}" type="button" class="w-full py-2 rounded-xl border border-dashed border-slate-300 dark:border-tg-border text-xs font-semibold text-sky-600 dark:text-tg-accent hover:bg-sky-500/10 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        Добавить подход
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button id="btn-add-exercise" type="button" class="py-3 px-4 rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border hover:border-sky-500 text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-sky-500"></i>
+                Упражнение
+              </button>
+              <button id="btn-finish-workout" type="button" class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+                <i data-lucide="flag" class="w-4 h-4"></i>
+                Завершить
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Bind workout events
+        document.getElementById('btn-toggle-timer').addEventListener('click', () => {
+          w.isRunning = !w.isRunning;
+          if (w.isRunning && !w.startedAt) w.startedAt = new Date().toISOString();
+          syncWorkoutInterval();
+          saveState();
+          haptic('light');
+          render();
+        });
+
+        document.getElementById('btn-rename-workout').addEventListener('click', () => {
+          openModal(`
+            <div class="p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">Название тренировки</h3>
+                <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <input id="rename-input" type="text" value="${escapeHtml(w.name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <div class="flex gap-2">
+                <button data-close-modal type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">Отмена</button>
+                <button id="rename-save" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-500 text-white text-sm font-bold">Сохранить</button>
+              </div>
+            </div>
+          `, card => {
+            card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+            card.querySelector('#rename-save').addEventListener('click', () => {
+              const val = card.querySelector('#rename-input').value.trim();
+              if (val) {
+                w.name = val;
+                saveState();
+                closeModal();
+                render();
+              }
+            });
+          });
+        });
+
+        container.querySelectorAll('[data-quick-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tpl = state.templates.find(t => t.id === btn.dataset.quickTpl);
+            if (!tpl) return;
+            if (state.activeWorkout.templateId === tpl.id) return;
+            state.activeWorkout = buildWorkoutFromTemplate(tpl);
+            syncWorkoutInterval();
+            saveState();
+            haptic('light');
+            showToast(`Выбран ${tpl.shortLabel || tpl.name}`);
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-add-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ex = w.exercises.find(x => x.id === btn.dataset.addSet);
+            if (!ex) return;
+            const last = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10 };
+            ex.sets.push({ id: makeId(), weight: last.weight, reps: last.reps, done: false });
+            saveState();
+            haptic('light');
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-remove-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [exId, setId] = btn.dataset.removeSet.split(':');
+            const ex = w.exercises.find(x => x.id === exId);
+            if (!ex || ex.sets.length <= 1) return;
+            ex.sets = ex.sets.filter(s => s.id !== setId);
+            saveState();
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-remove-ex]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            w.exercises = w.exercises.filter(x => x.id !== btn.dataset.removeEx);
+            saveState();
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-input-set]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const [exId, setId, field] = inp.dataset.inputSet.split(':');
+            const ex = w.exercises.find(x => x.id === exId);
+            const s = ex?.sets.find(x => x.id === setId);
+            if (!s) return;
+            const val = parseFloat(inp.value);
+            s[field] = Number.isFinite(val) && val >= 0 ? val : 0;
+            saveState();
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [exId, setId] = btn.dataset.toggleSet.split(':');
+            const ex = w.exercises.find(x => x.id === exId);
+            const s = ex?.sets.find(x => x.id === setId);
+            if (!s) return;
+            s.done = !s.done;
+            if (s.done) {
+              if (!w.isRunning && !w.startedAt) {
+                w.isRunning = true;
+                w.startedAt = new Date().toISOString();
+                syncWorkoutInterval();
+              }
+              haptic('success');
+            } else {
+              haptic('light');
+            }
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById('btn-add-exercise').addEventListener('click', openAddExerciseModal);
+        document.getElementById('btn-finish-workout').addEventListener('click', openFinishWorkoutModal);
+      }
+
+      function openAddExerciseModal() {
+        let selectedGroup = 'Все';
+        let query = '';
+
+        openModal(`
+          <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+            <h3 class="text-base font-bold">Добавить упражнение</h3>
+            <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-4 space-y-3 overflow-y-auto flex-1">
+            <input id="ex-search" type="text" placeholder="Поиск или своё название..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <div id="ex-groups" class="flex gap-1.5 overflow-x-auto scrollbar-none pb-1"></div>
+            <div id="ex-results" class="space-y-1.5"></div>
+            <div class="pt-2 border-t border-slate-200 dark:border-tg-border">
+              <div class="text-xs font-semibold text-slate-500 dark:text-tg-muted mb-2">Своё упражнение</div>
+              <div class="flex gap-2">
+                <input id="custom-ex-name" type="text" placeholder="Например: Жим Арнольда" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm" />
+                <select id="custom-ex-group" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs">
+                  ${MUSCLE_GROUPS.slice(1).map(g => `<option value="${g}">${g}</option>`).join('')}
+                </select>
+                <button id="btn-create-custom-ex" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold shrink-0">OK</button>
+              </div>
+            </div>
+          </div>
+        `, card => {
+          card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+
+          function addExerciseToWorkout(name, group) {
+            state.activeWorkout.exercises.push({
+              id: makeId(),
+              name,
+              group: group || 'Другое',
+              targetReps: '8–12',
+              note: '',
+              sets: [
+                { id: makeId(), weight: 0, reps: 10, done: false },
+                { id: makeId(), weight: 0, reps: 10, done: false },
+                { id: makeId(), weight: 0, reps: 10, done: false },
+                { id: makeId(), weight: 0, reps: 10, done: false }
+              ]
+            });
+            saveState();
+            haptic('light');
+            closeModal();
+            showToast(`Добавлено: ${name}`);
+            render();
+          }
+
+          function renderList() {
+            const gRoot = card.querySelector('#ex-groups');
+            gRoot.innerHTML = MUSCLE_GROUPS.map(g => `
+              <button data-group="${g}" type="button" class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition ${
+                selectedGroup === g
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-slate-100 dark:bg-tg-card2 text-slate-600 dark:text-tg-muted'
+              }">${g}</button>
+            `).join('');
+            gRoot.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => {
+              selectedGroup = b.dataset.group;
+              renderList();
+            }));
+
+            const items = getAllExercisesCatalog().filter(ex => {
+              const okG = selectedGroup === 'Все' || ex.group === selectedGroup;
+              const okQ = !query || ex.name.toLowerCase().includes(query.toLowerCase());
+              return okG && okQ;
+            });
+
+            const rRoot = card.querySelector('#ex-results');
+            rRoot.innerHTML = items.length === 0
+              ? `<p class="text-xs text-slate-400 text-center py-4">Ничего не найдено</p>`
+              : items.map(ex => `
+                  <button data-pick-ex="${escapeHtml(ex.name)}::${escapeHtml(ex.group)}" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-tg-bg/60 hover:bg-sky-500/10 border border-slate-200/70 dark:border-tg-border flex items-center justify-between text-left transition">
+                    <div>
+                      <div class="text-sm font-semibold">${escapeHtml(ex.name)}</div>
+                      <div class="text-[11px] text-slate-400 dark:text-tg-muted">${escapeHtml(ex.group)}</div>
+                    </div>
+                    <i data-lucide="plus" class="w-4 h-4 text-sky-500"></i>
+                  </button>
+                `).join('');
+            rRoot.querySelectorAll('[data-pick-ex]').forEach(b => {
+              b.addEventListener('click', () => {
+                const [nm, gr] = b.dataset.pickEx.split('::');
+                addExerciseToWorkout(nm, gr);
+              });
+            });
+            refreshIcons();
+          }
+
+          card.querySelector('#ex-search').addEventListener('input', e => {
+            query = e.target.value;
+            renderList();
+          });
+
+          card.querySelector('#btn-create-custom-ex').addEventListener('click', () => {
+            const name = card.querySelector('#custom-ex-name').value.trim();
+            const group = card.querySelector('#custom-ex-group').value;
+            if (!name) return;
+            state.customExercises.push({ name, group });
+            addExerciseToWorkout(name, group);
+          });
+
+          renderList();
+        });
+      }
+
+      function openFinishWorkoutModal() {
+        const w = state.activeWorkout;
+        const stats = calcWorkoutStats(w);
+        if (stats.doneSets === 0) {
+          showToast('Отметьте хотя бы один выполненный подход');
+          return;
+        }
+        const newPRs = [];
+        w.exercises.forEach(ex => {
+          const prevPR = getExercisePR(ex.name);
+          const sessionMax = Math.max(0, ...ex.sets.filter(s => s.done).map(s => Number(s.weight) || 0));
+          if (sessionMax > 0 && sessionMax > prevPR) {
+            newPRs.push({ name: ex.name, weight: sessionMax, prev: prevPR });
+          }
+        });
+
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                  <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold leading-tight">Завершить тренировку?</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-tg-muted">${escapeHtml(w.name)}</p>
+                </div>
+              </div>
+              <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-tg-bg">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">Время</div>
+                <div class="text-sm font-bold tabular-nums mt-0.5">${formatDuration(w.elapsedSec)}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-tg-bg">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">Подходы</div>
+                <div class="text-sm font-bold tabular-nums mt-0.5">${stats.doneSets}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-tg-bg">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">Тоннаж</div>
+                <div class="text-sm font-bold tabular-nums mt-0.5">${stats.volume.toLocaleString('ru-RU')} кг</div>
+              </div>
+            </div>
+
+            ${newPRs.length > 0 ? `
+              <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+                <div class="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Новые личные рекорды!
+                </div>
+                ${newPRs.map(pr => `<div class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(pr.name)}: <b>${pr.weight} кг</b> ${pr.prev > 0 ? `(было ${pr.prev} кг)` : ''}</div>`).join('')}
+              </div>
+            ` : ''}
+
+            <textarea id="finish-note" rows="2" placeholder="Заметка о самочувствии (необязательно)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+
+            <div class="space-y-2">
+              <div class="flex gap-2">
+                <button data-close-modal type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">Продолжить</button>
+                <button id="confirm-finish" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold">Сохранить</button>
+              </div>
+              <button id="confirm-finish-copy" type="button" class="w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-tg-accent text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Сохранить и скопировать отчёт
+              </button>
+            </div>
+          </div>
+        `, card => {
+          card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+          function finalizeWorkout(shouldCopy) {
+            const note = card.querySelector('#finish-note').value.trim();
+            const record = {
+              id: makeId(),
+              name: w.name,
+              date: new Date().toISOString(),
+              durationSec: w.elapsedSec || 0,
+              note,
+              stats,
+              exercises: w.exercises
+                .map(ex => ({
+                  name: ex.name,
+                  group: ex.group,
+                  sets: ex.sets.filter(s => s.done).map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0, done: true }))
+                }))
+                .filter(ex => ex.sets.length > 0)
+            };
+            state.history.unshift(record);
+            w.isRunning = false;
+            syncWorkoutInterval();
+            state.activeWorkout = {
+              id: makeId(),
+              templateId: w.templateId || null,
+              name: w.name,
+              startedAt: null,
+              elapsedSec: 0,
+              isRunning: false,
+              exercises: w.exercises.map(ex => ({
+                id: makeId(),
+                name: ex.name,
+                group: ex.group,
+                targetReps: ex.targetReps || '',
+                note: ex.note || '',
+                sets: ex.sets.map(s => ({ id: makeId(), weight: s.weight, reps: s.reps, done: false }))
+              }))
+            };
+            saveState();
+            haptic('success');
+            closeModal();
+            if (shouldCopy) {
+              copyTextToClipboard(formatWorkoutForClipboard(record), 'Сохранено и скопировано в буфер!');
+            } else {
+              showToast('Тренировка сохранена в историю!');
+            }
+            if (state.sheetsUrl && state.sheetsAutoSync) {
+              pushRecordsToSheets([record]).then(res => {
+                if (res.ok) showToast('Также отправлено в Google Таблицу');
+                else showToast('Сохранено локально (ошибка таблицы)');
+              });
+            }
+            setTab('history');
+          }
+          card.querySelector('#confirm-finish').addEventListener('click', () => finalizeWorkout(false));
+          card.querySelector('#confirm-finish-copy').addEventListener('click', () => finalizeWorkout(true));
+        });
+      }
+
+      // ---------- View: Templates ----------
+      function renderTemplatesView(container) {
+        container.innerHTML = `
+          <div class="fade-up space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold">Программы тренировок</h2>
+                <p class="text-xs text-slate-500 dark:text-tg-muted">Выберите сплит, чтобы загрузить упражнения</p>
+              </div>
+              <button id="btn-new-template" type="button" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Создать
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${state.templates.map(tpl => `
+                <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="text-base font-bold">${escapeHtml(tpl.name)}</h3>
+                      <p class="text-xs text-slate-500 dark:text-tg-muted">${tpl.exercises.length} упр.</p>
+                    </div>
+                    ${tpl.custom ? `<button data-del-tpl="${tpl.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                  </div>
+                  <div class="space-y-1">
+                    ${tpl.exercises.map(ex => `
+                      <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-tg-border/50 last:border-0">
+                        <span class="truncate pr-2">${escapeHtml(ex.name)}</span>
+                        <span class="text-slate-400 dark:text-tg-muted shrink-0 tabular-nums">${ex.defaultSets}×${escapeHtml(ex.targetReps || ex.defaultReps)}${ex.defaultWeight > 0 ? ` · ${ex.defaultWeight} кг` : ''}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <button data-start-tpl="${tpl.id}" type="button" class="w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500 text-sky-600 dark:text-tg-accent hover:text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4"></i> Начать эту тренировку
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-start-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tpl = state.templates.find(t => t.id === btn.dataset.startTpl);
+            if (!tpl) return;
+            state.activeWorkout = buildWorkoutFromTemplate(tpl);
+            state.activeWorkout.isRunning = true;
+            state.activeWorkout.startedAt = new Date().toISOString();
+            syncWorkoutInterval();
+            saveState();
+            haptic('success');
+            showToast(`Загружено: ${tpl.name}`);
+            setTab('workout');
+          });
+        });
+
+        container.querySelectorAll('[data-del-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.templates = state.templates.filter(t => t.id !== btn.dataset.delTpl);
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById('btn-new-template').addEventListener('click', openNewTemplateModal);
+      }
+
+      function openNewTemplateModal() {
+        const picked = [];
+        openModal(`
+          <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+            <h3 class="text-base font-bold">Новая программа</h3>
+            <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-4 space-y-3 overflow-y-auto flex-1">
+            <input id="tpl-name" type="text" placeholder="Название (например, День рук)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm" />
+            <div class="text-xs font-semibold text-slate-500 dark:text-tg-muted">Выберите упражнения:</div>
+            <div id="tpl-ex-list" class="space-y-1.5 max-h-60 overflow-y-auto">
+              ${getAllExercisesCatalog().map((ex, i) => `
+                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" data-tpl-chk="${i}" class="rounded accent-sky-500" />
+                    <span class="text-xs font-medium truncate">${escapeHtml(ex.name)}</span>
+                  </div>
+                  <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(ex.group)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <button id="tpl-save-btn" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold">Сохранить программу</button>
+          </div>
+        `, card => {
+          card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+          const catalog = getAllExercisesCatalog();
+          card.querySelector('#tpl-save-btn').addEventListener('click', () => {
+            const name = card.querySelector('#tpl-name').value.trim();
+            if (!name) {
+              showToast('Введите название программы');
+              return;
+            }
+            card.querySelectorAll('[data-tpl-chk]:checked').forEach(chk => {
+              const ex = catalog[Number(chk.dataset.tplChk)];
+              if (ex) picked.push({ name: ex.name, group: ex.group, defaultSets: 3, defaultReps: 10, defaultWeight: 20 });
+            });
+            if (picked.length === 0) {
+              showToast('Выберите хотя бы одно упражнение');
+              return;
+            }
+            state.templates.push({ id: makeId(), name, custom: true, exercises: picked });
+            saveState();
+            closeModal();
+            showToast('Программа создана!');
+            render();
+          });
+        });
+      }
+
+      // ---------- View: History ----------
+      function renderHistoryView(container) {
+        container.innerHTML = `
+          <div class="fade-up space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold">История тренировок</h2>
+                <p class="text-xs text-slate-500 dark:text-tg-muted">Завершённые сессии: ${state.history.length}</p>
+              </div>
+              ${state.history.length === 0 ? `
+                <button id="btn-load-demo" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-tg-accent text-xs font-semibold hover:bg-sky-500/25 transition">Демо-данные</button>
+              ` : ''}
+            </div>
+
+            ${state.history.length === 0 ? `
+              <div class="rounded-3xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-8 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto">
+                  <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold">Пока нет завершённых тренировок</p>
+                  <p class="text-xs text-slate-500 dark:text-tg-muted mt-1">Отметьте подходы во вкладке «Тренировка» и нажмите «Завершить», чтобы увидеть историю и графики.</p>
+                </div>
+                <button id="btn-go-workout" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">К тренировке</button>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.history.map(h => `
+                  <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border hover:border-sky-500 p-4 transition flex items-start justify-between gap-3">
+                    <button data-open-history="${h.id}" type="button" class="flex-1 min-w-0 text-left space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <h3 class="text-sm font-bold truncate">${escapeHtml(h.name)}</h3>
+                          <p class="text-[11px] text-slate-500 dark:text-tg-muted mt-0.5">${formatDateRu(h.date)}</p>
+                        </div>
+                        <span class="text-xs font-semibold text-sky-500 tabular-nums shrink-0">${formatDuration(h.durationSec)}</span>
+                      </div>
+                      <div class="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
+                        <span class="inline-flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5 text-slate-400"></i>${h.stats?.doneSets || 0} сет.</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="weight" class="w-3.5 h-3.5 text-slate-400"></i>${(h.stats?.volume || 0).toLocaleString('ru-RU')} кг</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="list" class="w-3.5 h-3.5 text-slate-400"></i>${(h.exercises || []).length} упр.</span>
+                      </div>
+                    </button>
+                    <button data-copy-history="${h.id}" type="button" title="Скопировать отчёт" class="p-2 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-sky-500/15 hover:text-sky-500 text-slate-500 dark:text-tg-muted transition shrink-0">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        const goBtn = document.getElementById('btn-go-workout');
+        if (goBtn) goBtn.addEventListener('click', () => setTab('workout'));
+
+        const demoBtn = document.getElementById('btn-load-demo');
+        if (demoBtn) demoBtn.addEventListener('click', loadDemoHistory);
+
+        container.querySelectorAll('[data-open-history]').forEach(btn => {
+          btn.addEventListener('click', () => openHistoryDetailModal(btn.dataset.openHistory));
+        });
+
+        container.querySelectorAll('[data-copy-history]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.history.find(x => x.id === btn.dataset.copyHistory);
+            if (h) copyTextToClipboard(formatWorkoutForClipboard(h), 'Отчёт скопирован в буфер!');
+          });
+        });
+      }
+
+      function loadDemoHistory() {
+        const now = Date.now();
+        const day = 86400000;
+        const samples = [
+          { daysAgo: 21, name: 'Тренировка А', dur: 3120, bench: 60, tbar: 40, hack: 70 },
+          { daysAgo: 17, name: 'Тренировка Б', dur: 3300, pulldown: 50, incline: 20, chestRow: 45 },
+          { daysAgo: 14, name: 'Тренировка В', dur: 3000, ohp: 18, narrowPull: 50, fly: 35 },
+          { daysAgo: 10, name: 'Тренировка А', dur: 3240, bench: 62.5, tbar: 42.5, hack: 75 },
+          { daysAgo: 7, name: 'Тренировка Б', dur: 3360, pulldown: 52.5, incline: 22, chestRow: 47.5 },
+          { daysAgo: 3, name: 'Тренировка А', dur: 3180, bench: 65, tbar: 45, hack: 80 }
+        ];
+        state.history = samples.map(s => {
+          let ex = [];
+          if (s.bench) {
+            ex = [
+              { name: 'Жим штанги лежа', group: 'Грудь', sets: [
+                { weight: s.bench, reps: 8, done: true },
+                { weight: s.bench, reps: 8, done: true },
+                { weight: s.bench, reps: 7, done: true },
+                { weight: s.bench, reps: 6, done: true }
+              ]},
+              { name: 'Тяга Т-грифа широким хватом', group: 'Спина', sets: [
+                { weight: s.tbar, reps: 10, done: true },
+                { weight: s.tbar, reps: 9, done: true },
+                { weight: s.tbar, reps: 8, done: true },
+                { weight: s.tbar, reps: 8, done: true }
+              ]},
+              { name: 'Гакк-присед', group: 'Ноги', sets: [
+                { weight: s.hack, reps: 8, done: true },
+                { weight: s.hack, reps: 8, done: true },
+                { weight: s.hack, reps: 7, done: true },
+                { weight: s.hack, reps: 6, done: true }
+              ]}
+            ];
+          } else if (s.pulldown) {
+            ex = [
+              { name: 'Вертикальная тяга верхнего блока широким хватом', group: 'Спина', sets: [
+                { weight: s.pulldown, reps: 10, done: true },
+                { weight: s.pulldown, reps: 9, done: true },
+                { weight: s.pulldown, reps: 8, done: true },
+                { weight: s.pulldown, reps: 8, done: true }
+              ]},
+              { name: 'Жим гантелей на наклонной скамье (30°)', group: 'Грудь', sets: [
+                { weight: s.incline, reps: 10, done: true },
+                { weight: s.incline, reps: 9, done: true },
+                { weight: s.incline, reps: 8, done: true },
+                { weight: s.incline, reps: 8, done: true }
+              ]},
+              { name: 'Горизонтальная тяга с упором в грудь', group: 'Спина', sets: [
+                { weight: s.chestRow, reps: 10, done: true },
+                { weight: s.chestRow, reps: 9, done: true },
+                { weight: s.chestRow, reps: 8, done: true },
+                { weight: s.chestRow, reps: 8, done: true }
+              ]}
+            ];
+          } else {
+            ex = [
+              { name: 'Жим гантелей сидя (на плечи)', group: 'Плечи', sets: [
+                { weight: s.ohp, reps: 10, done: true },
+                { weight: s.ohp, reps: 9, done: true },
+                { weight: s.ohp, reps: 8, done: true },
+                { weight: s.ohp, reps: 8, done: true }
+              ]},
+              { name: 'Тяга верхнего блока узким / параллельным хватом', group: 'Спина', sets: [
+                { weight: s.narrowPull, reps: 10, done: true },
+                { weight: s.narrowPull, reps: 9, done: true },
+                { weight: s.narrowPull, reps: 8, done: true },
+                { weight: s.narrowPull, reps: 8, done: true }
+              ]},
+              { name: 'Сведение рук в тренажере («Бабочка»)', group: 'Грудь', sets: [
+                { weight: s.fly, reps: 15, done: true },
+                { weight: s.fly, reps: 15, done: true },
+                { weight: s.fly, reps: 14, done: true },
+                { weight: s.fly, reps: 12, done: true }
+              ]}
+            ];
+          }
+          const stats = calcWorkoutStats({ exercises: ex });
+          return {
+            id: makeId(),
+            name: s.name,
+            date: new Date(now - s.daysAgo * day).toISOString(),
+            durationSec: s.dur,
+            note: 'Демо-запись для проверки графиков',
+            stats,
+            exercises: ex
+          };
+        }).reverse();
+        saveState();
+        showToast('Загружены демо-данные (6 тренировок)');
+        render();
+      }
+
+      function openHistoryDetailModal(id) {
+        const h = state.history.find(x => x.id === id);
+        if (!h) return;
+        openModal(`
+          <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">${escapeHtml(h.name)}</h3>
+              <p class="text-[11px] text-slate-500 dark:text-tg-muted">${formatDateRu(h.date)} · ${formatDuration(h.durationSec)}</p>
+            </div>
+            <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-4 space-y-3 overflow-y-auto flex-1">
+            ${h.note ? `<div class="p-3 rounded-xl bg-sky-500/10 text-xs text-slate-700 dark:text-slate-200">${escapeHtml(h.note)}</div>` : ''}
+            ${(h.exercises || []).map(ex => `
+              <div class="rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border p-3 space-y-1.5">
+                <div class="text-sm font-bold">${escapeHtml(ex.name)}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(ex.sets || []).map((s, i) => `
+                    <span class="px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-[11px] font-semibold tabular-nums">
+                      #${i + 1}: ${s.weight} кг × ${s.reps}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-4 border-t border-slate-200 dark:border-tg-border flex gap-2">
+            <button id="hist-delete" type="button" title="Удалить" class="p-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 transition shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <button id="hist-copy" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-sky-500/15 hover:text-sky-500 text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="copy" class="w-4 h-4"></i> Скопировать
+            </button>
+            <button id="hist-repeat" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold transition">Повторить</button>
+          </div>
+        `, card => {
+          card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+          card.querySelector('#hist-copy').addEventListener('click', () => {
+            copyTextToClipboard(formatWorkoutForClipboard(h), 'Отчёт скопирован в буфер!');
+          });
+          card.querySelector('#hist-delete').addEventListener('click', () => {
+            state.history = state.history.filter(x => x.id !== id);
+            saveState();
+            closeModal();
+            showToast('Запись удалена');
+            render();
+          });
+          card.querySelector('#hist-repeat').addEventListener('click', () => {
+            state.activeWorkout = {
+              id: makeId(),
+              name: h.name,
+              startedAt: new Date().toISOString(),
+              elapsedSec: 0,
+              isRunning: true,
+              exercises: (h.exercises || []).map(ex => ({
+                id: makeId(),
+                name: ex.name,
+                group: ex.group || 'Другое',
+                sets: (ex.sets || []).map(s => ({ id: makeId(), weight: s.weight, reps: s.reps, done: false }))
+              }))
+            };
+            syncWorkoutInterval();
+            saveState();
+            closeModal();
+            setTab('workout');
+          });
+        });
+      }
+
+      // ---------- View: Progress ----------
+      function renderProgressView(container) {
+        const performedNames = Array.from(new Set(
+          state.history.flatMap(h => (h.exercises || []).map(ex => ex.name))
+        ));
+        if (!state.selectedProgressExercise || !performedNames.includes(state.selectedProgressExercise)) {
+          state.selectedProgressExercise = performedNames[0] || null;
+        }
+
+        const totalWorkouts = state.history.length;
+        const totalVolume = state.history.reduce((sum, h) => sum + (h.stats?.volume || 0), 0);
+        const currentPR = state.selectedProgressExercise ? getExercisePR(state.selectedProgressExercise) : 0;
+
+        container.innerHTML = `
+          <div class="fade-up space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">Прогресс и аналитика</h2>
+                <p class="text-xs text-slate-500 dark:text-tg-muted">Динамика весов и тоннажа</p>
+              </div>
+              <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-3">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">Тренировок</div>
+                <div class="text-lg font-extrabold tabular-nums mt-0.5">${totalWorkouts}</div>
+              </div>
+              <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-3">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">Общий тоннаж</div>
+                <div class="text-sm font-extrabold tabular-nums mt-1">${totalVolume.toLocaleString('ru-RU')} кг</div>
+              </div>
+              <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-3">
+                <div class="text-[10px] text-slate-500 dark:text-tg-muted">PR (выбр.)</div>
+                <div class="text-lg font-extrabold tabular-nums text-amber-500 mt-0.5">${currentPR} кг</div>
+              </div>
+            </div>
+
+            ${performedNames.length === 0 ? `
+              <div class="rounded-3xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-8 text-center space-y-3">
+                <i data-lucide="line-chart" class="w-8 h-8 mx-auto text-slate-400 dark:text-tg-muted"></i>
+                <p class="text-sm font-bold">Недостаточно данных для графиков</p>
+                <p class="text-xs text-slate-500 dark:text-tg-muted">Завершите первую тренировку или загрузите демо-набор, чтобы посмотреть динамику.</p>
+                <button id="btn-prog-demo" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">Загрузить демо-данные</button>
+              </div>
+            ` : `
+              <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold">Упражнение</span>
+                  <select id="progress-ex-select" class="max-w-[65%] px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs font-semibold">
+                    ${performedNames.map(nm => `<option value="${escapeHtml(nm)}" ${nm === state.selectedProgressExercise ? 'selected' : ''}>${escapeHtml(nm)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="relative h-56">
+                  <canvas id="chart-weight"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-2">
+                <div class="text-xs font-bold">Тоннаж по тренировкам (кг)</div>
+                <div class="relative h-52">
+                  <canvas id="chart-volume"></canvas>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          try {
+            const payload = JSON.stringify({ history: state.history, templates: state.templates }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'irontrack-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Резервная копия экспортирована');
+          } catch (e) {
+            showToast('Не удалось экспортировать файл');
+          }
+        });
+
+        const demoBtn = document.getElementById('btn-prog-demo');
+        if (demoBtn) demoBtn.addEventListener('click', loadDemoHistory);
+
+        const sel = document.getElementById('progress-ex-select');
+        if (sel) {
+          sel.addEventListener('change', () => {
+            state.selectedProgressExercise = sel.value;
+            render();
+          });
+        }
+
+        if (performedNames.length > 0 && window.Chart) {
+          renderCharts();
+        }
+      }
+
+      function renderCharts() {
+        if (state.charts.weight) { state.charts.weight.destroy(); state.charts.weight = null; }
+        if (state.charts.volume) { state.charts.volume.destroy(); state.charts.volume = null; }
+
+        const isDark = state.theme === 'dark';
+        const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
+        const textColor = isDark ? '#94a3b8' : '#475569';
+
+        // Weight progression for selected exercise
+        const chronological = [...state.history].reverse();
+        const exPoints = [];
+        chronological.forEach(h => {
+          const ex = (h.exercises || []).find(x => x.name === state.selectedProgressExercise);
+          if (!ex) return;
+          const maxW = Math.max(0, ...ex.sets.map(s => Number(s.weight) || 0));
+          exPoints.push({
+            label: new Date(h.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
+            value: maxW
+          });
+        });
+
+        const wCanvas = document.getElementById('chart-weight');
+        if (wCanvas && exPoints.length > 0) {
+          state.charts.weight = new Chart(wCanvas, {
+            type: 'line',
+            data: {
+              labels: exPoints.map(p => p.label),
+              datasets: [{
+                label: 'Макс. вес (кг)',
+                data: exPoints.map(p => p.value),
+                borderColor: '#2ea6ff',
+                backgroundColor: 'rgba(46, 166, 255, 0.16)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#2ea6ff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor }, beginAtZero: false }
+              }
+            }
+          });
+        }
+
+        const vCanvas = document.getElementById('chart-volume');
+        if (vCanvas && chronological.length > 0) {
+          const recent = chronological.slice(-10);
+          state.charts.volume = new Chart(vCanvas, {
+            type: 'bar',
+            data: {
+              labels: recent.map(h => new Date(h.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })),
+              datasets: [{
+                label: 'Тоннаж (кг)',
+                data: recent.map(h => h.stats?.volume || 0),
+                backgroundColor: '#22c55e',
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+                y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor }, beginAtZero: true }
+              }
+            }
+          });
+        }
+      }
+
+      // ---------- Main Render ----------
+      function render() {
+        const container = document.getElementById('main-content');
+        if (state.activeTab === 'workout') renderWorkoutView(container);
+        else if (state.activeTab === 'templates') renderTemplatesView(container);
+        else if (state.activeTab === 'history') renderHistoryView(container);
+        else if (state.activeTab === 'progress') renderProgressView(container);
+        refreshIcons();
+      }
+
+      // ---------- Global Bindings ----------
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          haptic('light');
+          setTab(btn.dataset.tab);
+        });
+      });
+
+      document.getElementById('btn-sheets-settings').addEventListener('click', () => {
+        haptic('light');
+        openSheetsModal();
+      });
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+        if (state.activeTab === 'progress') render();
+      });
+
+      // ---------- Boot ----------
+      applyTheme();
+      syncWorkoutInterval();
+      setTab('workout');
+    })();
+  </script>
+</body>
+</html>
