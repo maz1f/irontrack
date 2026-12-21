@@ -50,6 +50,12 @@
     }
     html.dark body { background-color: #0b1120; color: #f1f5f9; }
     html:not(.dark) body { background-color: #f1f5f9; color: #0f172a; }
+    .safe-pt-header {
+      padding-top: calc(0.75rem + max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)));
+    }
+    .safe-top-toast {
+      top: calc(4.5rem + max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)));
+    }
     .safe-pb { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px)); }
     .nav-safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
     input[type="number"]::-webkit-inner-spin-button,
@@ -76,7 +82,7 @@
 <body class="min-h-screen transition-colors duration-200">
   <div id="app" class="mx-auto max-w-lg min-h-screen flex flex-col relative">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-tg-bg/85 border-b border-slate-200 dark:border-tg-border px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-tg-bg/90 border-b border-slate-200 dark:border-tg-border px-4 pb-3 safe-pt-header flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
           <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
@@ -126,14 +132,14 @@
   </div>
 
   <!-- Modal Backdrop -->
-  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs px-0 pb-0 pt-[env(safe-area-inset-top,0px)] sm:p-4">
     <div id="modal-card" class="w-full sm:max-w-md max-h-[88vh] bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden pop-in">
       <!-- Dynamic modal content -->
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl max-w-[90vw] text-center pointer-events-none transition-opacity duration-200"></div>
+  <div id="toast" class="hidden fixed safe-top-toast left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl max-w-[90vw] text-center pointer-events-none transition-opacity duration-200"></div>
 
   <script>
     (function () {
