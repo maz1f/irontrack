@@ -4,7 +4,15 @@ export function isValidSheetsUrl(url: string): boolean {
   return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test((url || '').trim());
 }
 
-async function sendPost(url: string, body: Record<string, unknown>) {
+export interface SheetsPostResult {
+  ok: boolean;
+  error?: string;
+  addedRows?: number;
+  updatedRows?: number;
+  deletedRows?: number;
+}
+
+async function sendPost(url: string, body: Record<string, unknown>): Promise<SheetsPostResult> {
   if (!isValidSheetsUrl(url)) {
     return { ok: false, error: 'Укажите корректную ссылку Apps Script (.../exec)' };
   }
@@ -16,7 +24,7 @@ async function sendPost(url: string, body: Record<string, unknown>) {
     });
     const data = await res.json();
     if (!data || !data.ok) return { ok: false, error: data?.error || 'Ошибка ответа таблицы' };
-    return data as { ok: true; addedRows?: number; updatedRows?: number; deletedRows?: number };
+    return data as SheetsPostResult;
   } catch {
     return { ok: false, error: 'Нет доступа к таблице. Проверьте URL и доступ «Все» в Apps Script.' };
   }
