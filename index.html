@@ -44,9 +44,38 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
     body {
       font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none;
+    }
+    .app-shell-scroll {
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+    }
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    .ex-card-dragging {
+      opacity: 0.72;
+      transform: scale(1.015);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 40;
+      position: relative;
+      border-color: #2ea6ff !important;
+    }
+    .ex-card-drop-target {
+      outline: 2px dashed #2ea6ff;
+      outline-offset: 2px;
     }
     html.dark body { background-color: #0b1120; color: #f1f5f9; }
     html:not(.dark) body { background-color: #f1f5f9; color: #0f172a; }
@@ -56,7 +85,7 @@
     .safe-top-toast {
       top: calc(4.5rem + max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px)));
     }
-    .safe-pb { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px)); }
+    .safe-pb { padding-bottom: 1.5rem; }
     .nav-safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -83,10 +112,10 @@
     .pop-in { animation: popIn 0.18s ease-out; }
   </style>
 </head>
-<body class="min-h-screen transition-colors duration-200">
-  <div id="app" class="mx-auto max-w-lg min-h-screen flex flex-col relative">
+<body class="transition-colors duration-200">
+  <div id="app" class="fixed inset-0 mx-auto max-w-lg w-full flex flex-col overflow-hidden bg-slate-100 dark:bg-tg-bg">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-tg-bg/90 border-b border-slate-200 dark:border-tg-border px-4 pb-3 safe-pt-header flex items-center justify-between">
+    <header class="shrink-0 z-30 bg-white/95 dark:bg-tg-bg/95 backdrop-blur-md border-b border-slate-200 dark:border-tg-border px-4 pb-3 safe-pt-header flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
           <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
@@ -108,12 +137,12 @@
     </header>
 
     <!-- Main Scroll Area -->
-    <main id="main-content" class="flex-1 px-4 pt-4 safe-pb space-y-4">
+    <main id="main-content" class="flex-1 min-h-0 overflow-y-auto app-shell-scroll px-4 pt-4 safe-pb space-y-4">
       <!-- Dynamic view rendered here -->
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-30 bg-white/95 dark:bg-tg-card/95 backdrop-blur-md border-t border-slate-200 dark:border-tg-border nav-safe-pb">
+    <nav class="shrink-0 z-30 bg-white dark:bg-tg-card border-t border-slate-200 dark:border-tg-border nav-safe-pb">
       <div class="grid grid-cols-4 h-16">
         <button data-tab="workout" type="button" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
           <i data-lucide="flame" class="w-5 h-5"></i>
@@ -186,7 +215,8 @@
             history: state.history,
             customExercises: state.customExercises,
             sheetsUrl: state.sheetsUrl,
-            sheetsAutoSync: state.sheetsAutoSync
+            sheetsAutoSync: state.sheetsAutoSync,
+            prefillFromLast: state.prefillFromLast
           }));
         } catch (e) {}
       }
@@ -278,7 +308,38 @@
         return DEFAULT_TEMPLATES[0];
       }
 
+      function getLastExerciseData(name) {
+        if (!state || !Array.isArray(state.history)) return null;
+        for (let i = 0; i < state.history.length; i++) {
+          const ex = (state.history[i].exercises || []).find(x => x.name === name);
+          if (ex && Array.isArray(ex.sets) && ex.sets.length > 0) return ex;
+        }
+        return null;
+      }
+
+      function normalizeSetParts(s) {
+        if (Array.isArray(s.drops) && s.drops.length > 0) {
+          return s.drops.map(p => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }));
+        }
+        return [{ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 }];
+      }
+
+      function calcSetVolume(s, weightMode) {
+        const mult = weightMode === 'per_hand' ? 2 : 1;
+        return normalizeSetParts(s).reduce((sum, p) => sum + p.weight * mult * p.reps, 0);
+      }
+
+      function getSetMaxWeight(s) {
+        return Math.max(0, ...normalizeSetParts(s).map(p => p.weight));
+      }
+
+      function formatSetPartsInline(s) {
+        const parts = normalizeSetParts(s);
+        return parts.map(p => `${p.weight > 0 ? p.weight + ' кг' : 'свой вес'} × ${p.reps}`).join(' + ');
+      }
+
       function buildWorkoutFromTemplate(tpl) {
+        const usePrefill = state.prefillFromLast;
         return {
           id: makeId(),
           templateId: tpl.id || null,
@@ -286,19 +347,40 @@
           startedAt: null,
           elapsedSec: 0,
           isRunning: false,
-          exercises: tpl.exercises.map(ex => ({
-            id: makeId(),
-            name: ex.name,
-            group: ex.group || 'Другое',
-            targetReps: ex.targetReps || String(ex.defaultReps ?? 10),
-            note: ex.note || '',
-            sets: Array.from({ length: ex.defaultSets || 4 }, () => ({
+          exercises: tpl.exercises.map(ex => {
+            const lastEx = usePrefill ? getLastExerciseData(ex.name) : null;
+            const lastWorkSets = lastEx ? (lastEx.sets || []).filter(s => !s.warmup) : [];
+            const targetCount = ex.defaultSets || 4;
+            const sets = Array.from({ length: targetCount }, (_, idx) => {
+              const prev = lastWorkSets[idx] || lastWorkSets[lastWorkSets.length - 1] || null;
+              if (prev) {
+                const parts = normalizeSetParts(prev);
+                return {
+                  id: makeId(),
+                  weight: parts[0].weight,
+                  reps: parts[0].reps,
+                  done: false,
+                  warmup: false
+                };
+              }
+              return {
+                id: makeId(),
+                weight: ex.defaultWeight ?? 0,
+                reps: ex.defaultReps ?? 10,
+                done: false,
+                warmup: false
+              };
+            });
+            return {
               id: makeId(),
-              weight: ex.defaultWeight ?? 0,
-              reps: ex.defaultReps ?? 10,
-              done: false
-            }))
-          }))
+              name: ex.name,
+              group: ex.group || 'Другое',
+              weightMode: lastEx?.weightMode === 'per_hand' ? 'per_hand' : (ex.weightMode === 'per_hand' ? 'per_hand' : 'total'),
+              targetReps: ex.targetReps || String(ex.defaultReps ?? 10),
+              note: ex.note || '',
+              sets
+            };
+          })
         };
       }
 
@@ -310,13 +392,17 @@
         templates: Array.isArray(saved?.templates) && saved.templates.length ? saved.templates : DEFAULT_TEMPLATES,
         history: Array.isArray(saved?.history) ? saved.history : [],
         customExercises: Array.isArray(saved?.customExercises) ? saved.customExercises : [],
-        activeWorkout: saved?.activeWorkout || buildWorkoutFromTemplate(getDefaultTemplateForToday()),
+        activeWorkout: saved?.activeWorkout || null,
         sheetsUrl: typeof saved?.sheetsUrl === 'string' ? saved.sheetsUrl : '',
         sheetsAutoSync: saved?.sheetsAutoSync !== false,
+        prefillFromLast: saved?.prefillFromLast !== false,
         selectedProgressExercise: null,
         workoutIntervalId: null,
         charts: { weight: null, volume: null }
       };
+      if (!state.activeWorkout) {
+        state.activeWorkout = buildWorkoutFromTemplate(getDefaultTemplateForToday());
+      }
 
       // ---------- Theme & Audio ----------
       function applyTheme() {
@@ -371,9 +457,7 @@
             if (s.done) {
               doneSets += 1;
               if (s.warmup) warmupDoneSets += 1;
-              const wt = Number(s.weight) || 0;
-              const rp = Number(s.reps) || 0;
-              volume += wt * rp;
+              volume += calcSetVolume(s, ex.weightMode);
             }
           });
         });
@@ -386,7 +470,10 @@
           (h.exercises || []).forEach(ex => {
             if (ex.name === name) {
               (ex.sets || []).forEach(s => {
-                if (s.done && !s.warmup && (Number(s.weight) || 0) > maxW) maxW = Number(s.weight) || 0;
+                if (s.done && !s.warmup) {
+                  const mx = getSetMaxWeight(s);
+                  if (mx > maxW) maxW = mx;
+                }
               });
             }
           });
@@ -420,18 +507,18 @@
         lines.push(`Подходы: ${h.stats?.doneSets || 0} · Тоннаж: ${(h.stats?.volume || 0).toLocaleString('ru-RU')} кг`);
         lines.push('');
         (h.exercises || []).forEach((ex, i) => {
-          lines.push(`${i + 1}. ${ex.name}`);
+          const modeLabel = ex.weightMode === 'per_hand' ? ' (на 1 руку, ×2 в тоннаж)' : '';
+          lines.push(`${i + 1}. ${ex.name}${modeLabel}`);
           let wIdx = 0;
           let rIdx = 0;
           (ex.sets || []).forEach(st => {
-            const w = Number(st.weight) || 0;
-            const r = Number(st.reps) || 0;
+            const text = formatSetPartsInline(st);
             if (st.warmup) {
               wIdx += 1;
-              lines.push(`   Р${wIdx}) ${w > 0 ? w + ' кг' : 'свой вес'} × ${r} (разминка)`);
+              lines.push(`   Р${wIdx}) ${text} (разминка)`);
             } else {
               rIdx += 1;
-              lines.push(`   ${rIdx}) ${w > 0 ? w + ' кг' : 'свой вес'} × ${r}`);
+              lines.push(`   ${rIdx}) ${text}`);
             }
           });
         });
@@ -478,7 +565,7 @@
 
       // ---------- Google Sheets Sync (Apps Script) ----------
       const APPS_SCRIPT_CODE = `const SHEET_NAME = 'Тренировки';
-const HEADERS = ['ID тренировки', 'Дата (ISO)', 'Дата', 'Тренировка', 'Время (сек)', 'Упражнение', 'Группа', 'Подход', 'Вес (кг)', 'Повторения', 'Тоннаж сета', 'Заметка', 'Тип сета'];
+const HEADERS = ['ID тренировки', 'Дата (ISO)', 'Дата', 'Тренировка', 'Время (сек)', 'Упражнение', 'Группа', 'Подход', 'Вес (кг)', 'Повторения', 'Тоннаж сета', 'Заметка', 'Тип сета', 'Режим веса', 'Состав сета (JSON)'];
 
 function getSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -491,10 +578,74 @@ function getSheet() {
   return sh;
 }
 
+function deleteRowsByWorkoutId(sh, workoutId) {
+  const target = String(workoutId || '');
+  if (!target) return 0;
+  const lastRow = sh.getLastRow();
+  if (lastRow <= 1) return 0;
+  const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+  let deleted = 0;
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]) === target) {
+      sh.deleteRow(i + 2);
+      deleted++;
+    }
+  }
+  return deleted;
+}
+
+function buildRowsForRecord(h) {
+  const rows = [];
+  const dateShort = h.date ? String(h.date).slice(0, 10) : '';
+  (h.exercises || []).forEach(ex => {
+    const isPerHand = ex.weightMode === 'per_hand';
+    const mult = isPerHand ? 2 : 1;
+    let warmIdx = 0;
+    let workIdx = 0;
+    (ex.sets || []).forEach(st => {
+      const isWarmup = !!st.warmup;
+      const setLabel = isWarmup ? ('Р' + (++warmIdx)) : String(++workIdx);
+      const parts = Array.isArray(st.drops) && st.drops.length > 0
+        ? st.drops.map(p => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }))
+        : [{ weight: Number(st.weight) || 0, reps: Number(st.reps) || 0 }];
+      const firstW = parts[0].weight;
+      const totalReps = parts.reduce((sum, p) => sum + p.reps, 0);
+      const setVol = Math.round(parts.reduce((sum, p) => sum + p.weight * mult * p.reps, 0));
+      const dropsJson = parts.length > 1 ? JSON.stringify(parts) : '';
+      rows.push([
+        h.id, h.date || '', dateShort, h.name || '', Number(h.durationSec) || 0,
+        ex.name || '', ex.group || '', setLabel, firstW, totalReps, setVol, h.note || '',
+        isWarmup ? 'Разминка' : 'Рабочий',
+        isPerHand ? 'На руку' : 'Общий',
+        dropsJson
+      ]);
+    });
+  });
+  return rows;
+}
+
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents || '{}');
     const sh = getSheet();
+    const action = payload.action || 'append';
+
+    if (action === 'delete') {
+      const deletedRows = deleteRowsByWorkoutId(sh, payload.id);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, deletedRows }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'update' && payload.record && payload.record.id) {
+      deleteRowsByWorkoutId(sh, payload.record.id);
+      const rows = buildRowsForRecord(payload.record);
+      if (rows.length > 0) {
+        sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedRows: rows.length }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const records = Array.isArray(payload.records) ? payload.records : (payload.record ? [payload.record] : []);
     const existingIds = new Set();
     const lastRow = sh.getLastRow();
@@ -503,30 +654,15 @@ function doPost(e) {
         if (r[0]) existingIds.add(String(r[0]));
       });
     }
-    const rows = [];
+    let allRows = [];
     records.forEach(h => {
       if (!h || !h.id || existingIds.has(String(h.id))) return;
-      const dateShort = h.date ? h.date.slice(0, 10) : '';
-      (h.exercises || []).forEach(ex => {
-        let warmIdx = 0;
-        let workIdx = 0;
-        (ex.sets || []).forEach(st => {
-          const w = Number(st.weight) || 0;
-          const r = Number(st.reps) || 0;
-          const isWarmup = !!st.warmup;
-          const setLabel = isWarmup ? ('Р' + (++warmIdx)) : String(++workIdx);
-          rows.push([
-            h.id, h.date || '', dateShort, h.name || '', Number(h.durationSec) || 0,
-            ex.name || '', ex.group || '', setLabel, w, r, Math.round(w * r), h.note || '',
-            isWarmup ? 'Разминка' : 'Рабочий'
-          ]);
-        });
-      });
+      allRows = allRows.concat(buildRowsForRecord(h));
     });
-    if (rows.length > 0) {
-      sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+    if (allRows.length > 0) {
+      sh.getRange(sh.getLastRow() + 1, 1, allRows.length, HEADERS.length).setValues(allRows);
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, addedRows: rows.length }))
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, addedRows: allRows.length }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
@@ -542,7 +678,8 @@ function doGet() {
       return ContentService.createTextOutput(JSON.stringify({ ok: true, records: [] }))
         .setMimeType(ContentService.MimeType.JSON);
     }
-    const values = sh.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+    const maxCols = Math.max(sh.getLastColumn(), HEADERS.length);
+    const values = sh.getRange(2, 1, lastRow - 1, maxCols).getValues();
     const map = {};
     values.forEach(row => {
       const id = String(row[0] || '');
@@ -559,20 +696,39 @@ function doGet() {
       }
       const exName = String(row[5] || '');
       if (!exName) return;
+      const wMode = String(row[13] || '').trim().toLowerCase() === 'на руку' ? 'per_hand' : 'total';
       if (!map[id].exercisesMap[exName]) {
-        map[id].exercisesMap[exName] = { name: exName, group: String(row[6] || 'Другое'), sets: [] };
+        map[id].exercisesMap[exName] = { name: exName, group: String(row[6] || 'Другое'), weightMode: wMode, sets: [] };
       }
       const setType = String(row[12] || '').trim().toLowerCase();
       const isWarmup = setType === 'разминка' || String(row[7] || '').toUpperCase().startsWith('Р');
-      map[id].exercisesMap[exName].sets.push({ weight: Number(row[8]) || 0, reps: Number(row[9]) || 0, done: true, warmup: isWarmup });
+      const dropsRaw = String(row[14] || '').trim();
+      let drops = null;
+      if (dropsRaw) {
+        try {
+          const parsed = JSON.parse(dropsRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) drops = parsed;
+        } catch (e) {}
+      }
+      const st = { weight: Number(row[8]) || 0, reps: Number(row[9]) || 0, done: true, warmup: isWarmup };
+      if (drops) st.drops = drops;
+      map[id].exercisesMap[exName].sets.push(st);
     });
     const records = Object.values(map).map(item => {
       const exercises = Object.values(item.exercisesMap);
-      let doneSets = 0, volume = 0;
-      exercises.forEach(ex => ex.sets.forEach(s => { doneSets += 1; volume += s.weight * s.reps; }));
+      let doneSets = 0, warmupDoneSets = 0, volume = 0;
+      exercises.forEach(ex => {
+        const mult = ex.weightMode === 'per_hand' ? 2 : 1;
+        ex.sets.forEach(s => {
+          doneSets += 1;
+          if (s.warmup) warmupDoneSets += 1;
+          const parts = Array.isArray(s.drops) && s.drops.length > 0 ? s.drops : [{ weight: s.weight, reps: s.reps }];
+          parts.forEach(p => { volume += (Number(p.weight) || 0) * mult * (Number(p.reps) || 0); });
+        });
+      });
       return {
         id: item.id, name: item.name, date: item.date, durationSec: item.durationSec, note: item.note,
-        stats: { exercises: exercises.length, totalSets: doneSets, doneSets, volume: Math.round(volume) },
+        stats: { exercises: exercises.length, totalSets: doneSets, doneSets, warmupDoneSets, volume: Math.round(volume) },
         exercises
       };
     }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -610,6 +766,32 @@ function doGet() {
         } catch (e) {
           return { ok: false, error: 'Нет доступа к таблице. Проверьте URL и доступ «Все» в Apps Script.' };
         }
+      }
+
+      async function sendSheetsAction(bodyObj) {
+        if (!isValidSheetsUrl(state.sheetsUrl)) {
+          return { ok: false, error: 'Укажите корректную ссылку Apps Script (.../exec)' };
+        }
+        try {
+          const res = await fetch(state.sheetsUrl.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(bodyObj)
+          });
+          const data = await res.json();
+          if (!data || !data.ok) return { ok: false, error: data?.error || 'Ошибка ответа таблицы' };
+          return data;
+        } catch (e) {
+          return { ok: false, error: 'Нет доступа к таблице. Проверьте URL и доступ «Все» в Apps Script.' };
+        }
+      }
+
+      function updateRecordInSheets(record) {
+        return sendSheetsAction({ action: 'update', record });
+      }
+
+      function deleteRecordFromSheets(id) {
+        return sendSheetsAction({ action: 'delete', id });
       }
 
       async function pullRecordsFromSheets() {
@@ -654,6 +836,11 @@ function doGet() {
               <input id="sheets-autosync-chk" type="checkbox" ${state.sheetsAutoSync ? 'checked' : ''} class="rounded accent-emerald-500 w-4 h-4" />
             </label>
 
+            <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border cursor-pointer">
+              <span class="font-medium text-slate-700 dark:text-slate-200">Подставлять веса из прошлой тренировки</span>
+              <input id="prefill-last-chk" type="checkbox" ${state.prefillFromLast ? 'checked' : ''} class="rounded accent-sky-500 w-4 h-4" />
+            </label>
+
             <div class="grid grid-cols-2 gap-2">
               <button id="btn-sheets-save" type="button" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition">Сохранить</button>
               <button id="btn-sheets-push" type="button" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-tg-accent font-bold flex items-center justify-center gap-1.5 transition">
@@ -686,6 +873,14 @@ function doGet() {
           card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
           const urlInput = card.querySelector('#sheets-url-input');
           const autoChk = card.querySelector('#sheets-autosync-chk');
+          const prefillChk = card.querySelector('#prefill-last-chk');
+          if (prefillChk) {
+            prefillChk.addEventListener('change', () => {
+              state.prefillFromLast = !!prefillChk.checked;
+              saveState();
+              if (state.activeTab === 'workout') render();
+            });
+          }
           const feedback = card.querySelector('#sheets-feedback');
 
           function setFeedback(msg, isError) {
@@ -872,6 +1067,19 @@ function doGet() {
               }).join('')}
             </div>
 
+            <!-- Prefill from last workout toggle -->
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-xs">
+              <span class="text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5">
+                <i data-lucide="history" class="w-3.5 h-3.5 text-sky-500"></i>
+                Веса из прошлой тренировки
+              </span>
+              <button id="btn-toggle-prefill" type="button" class="px-2.5 py-1 rounded-xl font-bold text-[11px] transition ${
+                state.prefillFromLast
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/35'
+                  : 'bg-slate-100 dark:bg-tg-card2 text-slate-400 border border-slate-200 dark:border-tg-border'
+              }">${state.prefillFromLast ? 'ВКЛ' : 'ВЫКЛ'}</button>
+            </div>
+
             <!-- Exercises List -->
             <div id="exercises-list" class="space-y-3">
               ${w.exercises.length === 0 ? `
@@ -883,17 +1091,26 @@ function doGet() {
               ` : w.exercises.map((ex, exIdx) => {
                 const pr = getExercisePR(ex.name);
                 return `
-                  <div class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border overflow-hidden shadow-xs">
-                    <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-tg-border/70">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-2">
+                  <div data-ex-card="${ex.id}" data-ex-idx="${exIdx}" draggable="true" class="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border overflow-hidden shadow-xs transition">
+                    <div class="px-3 py-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-tg-border/70">
+                      <button data-drag-handle="${ex.id}" type="button" title="Перетащить" class="drag-handle p-1.5 -ml-1 rounded-lg text-slate-400 hover:text-sky-500 hover:bg-sky-500/10 shrink-0">
+                        <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+                      </button>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
                           <span class="text-xs font-bold text-sky-500">${exIdx + 1}.</span>
                           <h3 class="text-sm font-bold truncate">${escapeHtml(ex.name)}</h3>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 dark:text-tg-muted">
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-tg-muted">
                           <span>${escapeHtml(ex.group)}</span>
                           ${ex.targetReps ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-300 font-semibold text-[10px]">${ex.sets.filter(s => !s.warmup).length}×${escapeHtml(ex.targetReps)}</span>` : ''}
                           ${ex.sets.some(s => s.warmup) ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold text-[10px]">+${ex.sets.filter(s => s.warmup).length} разм.</span>` : ''}
+                          <button data-toggle-weight-mode="${ex.id}" type="button" title="Переключить: общий вес или на 1 руку"
+                            class="px-1.5 py-0.5 rounded-md font-semibold text-[10px] border transition ${
+                              ex.weightMode === 'per_hand'
+                                ? 'bg-violet-500/15 border-violet-500/40 text-violet-600 dark:text-violet-300'
+                                : 'bg-slate-100 dark:bg-tg-card2 border-slate-200 dark:border-tg-border text-slate-500 dark:text-tg-muted'
+                            }">${ex.weightMode === 'per_hand' ? '1 рука (×2)' : 'Общий вес'}</button>
                           ${pr > 0 ? `<span class="inline-flex items-center gap-1 text-amber-500 font-semibold"><i data-lucide="trophy" class="w-3 h-3"></i>PR: ${pr} кг</span>` : ''}
                         </div>
                         ${ex.note ? `<div class="text-[10px] text-slate-400 dark:text-slate-400 mt-1 italic">${escapeHtml(ex.note)}</div>` : ''}
@@ -906,7 +1123,7 @@ function doGet() {
                     <div class="p-3 space-y-2">
                       <div class="grid grid-cols-12 gap-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-tg-muted">
                         <div class="col-span-2 text-center">Сет</div>
-                        <div class="col-span-4 text-center">Вес (кг)</div>
+                        <div class="col-span-4 text-center">${ex.weightMode === 'per_hand' ? 'Вес / руку' : 'Вес (кг)'}</div>
                         <div class="col-span-3 text-center">Повт.</div>
                         <div class="col-span-3 text-center">Готово</div>
                       </div>
@@ -914,41 +1131,58 @@ function doGet() {
                       ${(() => {
                         let warmCounter = 0;
                         let workCounter = 0;
-                        return ex.sets.map(s => {
+                        return ex.sets.map((s, sIdx) => {
                           const label = s.warmup ? ('Р' + (++warmCounter)) : String(++workCounter);
+                          const parts = normalizeSetParts(s);
+                          const isMerged = parts.length > 1;
+                          const canMergeNext = sIdx < ex.sets.length - 1;
                           const rowClass = s.done
                             ? (s.warmup ? 'set-row-warmup-done' : 'set-row-done')
                             : (s.warmup
                               ? 'border-amber-500/35 bg-amber-500/5'
                               : 'border-slate-100 dark:border-tg-border/60 bg-slate-50/70 dark:bg-tg-bg/40');
                           return `
-                        <div class="grid grid-cols-12 gap-2 items-center p-1.5 rounded-xl border transition ${rowClass}">
-                          <div class="col-span-2 flex items-center justify-center gap-0.5">
-                            <button data-toggle-warmup="${ex.id}:${s.id}" type="button" title="${s.warmup ? 'Разминочный (нажмите, чтобы сделать рабочим)' : 'Рабочий (нажмите, чтобы сделать разминочным)'}"
-                              class="min-w-[26px] h-7 px-1 rounded-lg text-[11px] font-bold tabular-nums transition ${
-                                s.warmup
-                                  ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40'
-                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-tg-card2'
-                              }">${label}</button>
-                            ${ex.sets.length > 1 ? `<button data-remove-set="${ex.id}:${s.id}" type="button" class="text-slate-300 dark:text-slate-600 hover:text-red-400 p-0.5" title="Убрать подход"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
-                          </div>
-                          <div class="col-span-4">
-                            <input data-input-set="${ex.id}:${s.id}:weight" type="number" inputmode="decimal" step="0.5" min="0" value="${s.weight}"
-                              class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
-                          </div>
-                          <div class="col-span-3">
-                            <input data-input-set="${ex.id}:${s.id}:reps" type="number" inputmode="numeric" step="1" min="0" value="${s.reps}"
-                              class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
-                          </div>
-                          <div class="col-span-3 flex justify-center">
-                            <button data-toggle-set="${ex.id}:${s.id}" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center transition ${
-                              s.done
-                                ? (s.warmup ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/30' : 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30')
-                                : 'bg-slate-200 dark:bg-tg-card2 text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-600'
-                            }">
-                              <i data-lucide="check" class="w-4 h-4"></i>
-                            </button>
-                          </div>
+                        <div class="p-1.5 rounded-xl border transition space-y-1.5 ${rowClass}">
+                          ${parts.map((part, pIdx) => `
+                            <div class="grid grid-cols-12 gap-2 items-center">
+                              <div class="col-span-2 flex items-center justify-center gap-0.5">
+                                ${pIdx === 0 ? `
+                                  <button data-toggle-warmup="${ex.id}:${s.id}" type="button" title="${s.warmup ? 'Разминочный (нажмите, чтобы сделать рабочим)' : 'Рабочий (нажмите, чтобы сделать разминочным)'}"
+                                    class="min-w-[26px] h-7 px-1 rounded-lg text-[11px] font-bold tabular-nums transition ${
+                                      s.warmup
+                                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40'
+                                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-tg-card2'
+                                    }">${label}</button>
+                                  ${ex.sets.length > 1 ? `<button data-remove-set="${ex.id}:${s.id}" type="button" class="text-slate-300 dark:text-slate-600 hover:text-red-400 p-0.5" title="Убрать подход"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                                ` : `<span class="text-[10px] font-bold text-sky-500">+</span>`}
+                              </div>
+                              <div class="col-span-4">
+                                <input data-input-part="${ex.id}:${s.id}:${pIdx}:weight" type="number" inputmode="decimal" step="0.5" min="0" value="${part.weight}"
+                                  class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
+                              </div>
+                              <div class="col-span-3">
+                                <input data-input-part="${ex.id}:${s.id}:${pIdx}:reps" type="number" inputmode="numeric" step="1" min="0" value="${part.reps}"
+                                  class="w-full text-center py-1.5 px-2 rounded-lg bg-white dark:bg-tg-card2 border border-slate-200 dark:border-tg-border text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500/50" />
+                              </div>
+                              <div class="col-span-3 flex items-center justify-center gap-1">
+                                ${pIdx === 0 ? `
+                                  ${canMergeNext ? `<button data-merge-set="${ex.id}:${s.id}" type="button" title="Объединить со следующим подходом" class="w-7 h-7 rounded-lg bg-slate-200/70 dark:bg-tg-card2 text-slate-500 dark:text-tg-muted hover:text-sky-500 flex items-center justify-center transition"><i data-lucide="link-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                                  <button data-toggle-set="${ex.id}:${s.id}" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center transition ${
+                                    s.done
+                                      ? (s.warmup ? 'bg-amber-500 text-white shadow-sm shadow-amber-500/30' : 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30')
+                                      : 'bg-slate-200 dark:bg-tg-card2 text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-600'
+                                  }">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                  </button>
+                                ` : `
+                                  <button data-split-set="${ex.id}:${s.id}" type="button" title="Разъединить подходы" class="px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-sky-500 hover:bg-sky-500/10 flex items-center gap-1 transition">
+                                    <i data-lucide="unlink-2" class="w-3 h-3"></i>
+                                  </button>
+                                `}
+                              </div>
+                            </div>
+                          `).join('')}
+                          ${isMerged ? `<div class="px-2 text-[10px] text-sky-600 dark:text-sky-400 font-medium">Объединённый подход (${parts.length} части)</div>` : ''}
                         </div>`;
                         }).join('');
                       })()}
@@ -1098,17 +1332,174 @@ function doGet() {
           });
         });
 
-        container.querySelectorAll('[data-input-set]').forEach(inp => {
+        const prefillBtn = document.getElementById('btn-toggle-prefill');
+        if (prefillBtn) {
+          prefillBtn.addEventListener('click', () => {
+            state.prefillFromLast = !state.prefillFromLast;
+            saveState();
+            haptic('light');
+            showToast(state.prefillFromLast ? 'Веса из прошлой тренировки: ВКЛ' : 'Веса из прошлой тренировки: ВЫКЛ');
+            render();
+          });
+        }
+
+        container.querySelectorAll('[data-toggle-weight-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ex = w.exercises.find(x => x.id === btn.dataset.toggleWeightMode);
+            if (!ex) return;
+            ex.weightMode = ex.weightMode === 'per_hand' ? 'total' : 'per_hand';
+            saveState();
+            haptic('light');
+            showToast(ex.weightMode === 'per_hand' ? 'Режим: вес на 1 руку (×2 в тоннаж)' : 'Режим: общий вес');
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-input-part]').forEach(inp => {
           inp.addEventListener('change', () => {
-            const [exId, setId, field] = inp.dataset.inputSet.split(':');
+            const [exId, setId, pIdxStr, field] = inp.dataset.inputPart.split(':');
+            const pIdx = Number(pIdxStr);
             const ex = w.exercises.find(x => x.id === exId);
             const s = ex?.sets.find(x => x.id === setId);
             if (!s) return;
             const val = parseFloat(inp.value);
-            s[field] = Number.isFinite(val) && val >= 0 ? val : 0;
+            const clean = Number.isFinite(val) && val >= 0 ? val : 0;
+            if (Array.isArray(s.drops) && s.drops.length > 1) {
+              if (s.drops[pIdx]) s.drops[pIdx][field] = clean;
+              if (pIdx === 0) s[field] = clean;
+            } else {
+              s[field] = clean;
+              if (s.drops && s.drops[0]) s.drops[0][field] = clean;
+            }
             saveState();
             render();
           });
+        });
+
+        container.querySelectorAll('[data-merge-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [exId, setId] = btn.dataset.mergeSet.split(':');
+            const ex = w.exercises.find(x => x.id === exId);
+            if (!ex) return;
+            const idx = ex.sets.findIndex(x => x.id === setId);
+            if (idx < 0 || idx >= ex.sets.length - 1) return;
+            const cur = ex.sets[idx];
+            const nxt = ex.sets[idx + 1];
+            const combined = [...normalizeSetParts(cur), ...normalizeSetParts(nxt)];
+            cur.drops = combined;
+            cur.weight = combined[0].weight;
+            cur.reps = combined[0].reps;
+            cur.done = cur.done || nxt.done;
+            ex.sets.splice(idx + 1, 1);
+            saveState();
+            haptic('light');
+            showToast('2 подхода объединены в один');
+            render();
+          });
+        });
+
+        container.querySelectorAll('[data-split-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [exId, setId] = btn.dataset.splitSet.split(':');
+            const ex = w.exercises.find(x => x.id === exId);
+            if (!ex) return;
+            const idx = ex.sets.findIndex(x => x.id === setId);
+            if (idx < 0) return;
+            const cur = ex.sets[idx];
+            const parts = normalizeSetParts(cur);
+            if (parts.length <= 1) return;
+            const newSets = parts.map(p => ({
+              id: makeId(),
+              weight: p.weight,
+              reps: p.reps,
+              done: cur.done,
+              warmup: !!cur.warmup
+            }));
+            ex.sets.splice(idx, 1, ...newSets);
+            saveState();
+            haptic('light');
+            showToast('Подход разъединён');
+            render();
+          });
+        });
+
+        // Drag & drop reorder exercises (mouse HTML5 + iPhone touch events on handle)
+        let dragFromIdx = null;
+        function reorderExercises(fromIdx, toIdx) {
+          if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+          if (fromIdx < 0 || toIdx < 0 || fromIdx >= w.exercises.length || toIdx >= w.exercises.length) return;
+          const [moved] = w.exercises.splice(fromIdx, 1);
+          w.exercises.splice(toIdx, 0, moved);
+          saveState();
+          haptic('light');
+          render();
+        }
+
+        const cards = Array.from(container.querySelectorAll('[data-ex-card]'));
+        cards.forEach(card => {
+          card.addEventListener('dragstart', e => {
+            dragFromIdx = Number(card.dataset.exIdx);
+            card.classList.add('ex-card-dragging');
+            try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFromIdx)); } catch (err) {}
+          });
+          card.addEventListener('dragend', () => {
+            card.classList.remove('ex-card-dragging');
+            cards.forEach(c => c.classList.remove('ex-card-drop-target'));
+            dragFromIdx = null;
+          });
+          card.addEventListener('dragover', e => {
+            e.preventDefault();
+            cards.forEach(c => c.classList.remove('ex-card-drop-target'));
+            if (Number(card.dataset.exIdx) !== dragFromIdx) card.classList.add('ex-card-drop-target');
+          });
+          card.addEventListener('drop', e => {
+            e.preventDefault();
+            const toIdx = Number(card.dataset.exIdx);
+            reorderExercises(dragFromIdx, toIdx);
+          });
+        });
+
+        container.querySelectorAll('[data-drag-handle]').forEach(handle => {
+          let touchActive = false;
+          let originIdx = null;
+          let targetIdx = null;
+          handle.addEventListener('touchstart', () => {
+            const card = handle.closest('[data-ex-card]');
+            if (!card) return;
+            touchActive = true;
+            originIdx = Number(card.dataset.exIdx);
+            targetIdx = originIdx;
+            card.classList.add('ex-card-dragging');
+            haptic('light');
+          }, { passive: true });
+          handle.addEventListener('touchmove', e => {
+            if (!touchActive || !e.touches || !e.touches[0]) return;
+            e.preventDefault();
+            const y = e.touches[0].clientY;
+            const currentCards = Array.from(container.querySelectorAll('[data-ex-card]'));
+            currentCards.forEach(c => c.classList.remove('ex-card-drop-target'));
+            let found = originIdx;
+            currentCards.forEach(c => {
+              const r = c.getBoundingClientRect();
+              if (y >= r.top && y <= r.bottom) found = Number(c.dataset.exIdx);
+            });
+            targetIdx = found;
+            const hovered = currentCards.find(c => Number(c.dataset.exIdx) === targetIdx);
+            if (hovered && targetIdx !== originIdx) hovered.classList.add('ex-card-drop-target');
+          }, { passive: false });
+          function finishTouch() {
+            if (!touchActive) return;
+            touchActive = false;
+            const currentCards = Array.from(container.querySelectorAll('[data-ex-card]'));
+            currentCards.forEach(c => c.classList.remove('ex-card-dragging', 'ex-card-drop-target'));
+            if (originIdx !== null && targetIdx !== null && originIdx !== targetIdx) {
+              reorderExercises(originIdx, targetIdx);
+            }
+            originIdx = null;
+            targetIdx = null;
+          }
+          handle.addEventListener('touchend', finishTouch);
+          handle.addEventListener('touchcancel', finishTouch);
         });
 
         container.querySelectorAll('[data-toggle-set]').forEach(btn => {
@@ -1253,7 +1644,7 @@ function doGet() {
         const newPRs = [];
         w.exercises.forEach(ex => {
           const prevPR = getExercisePR(ex.name);
-          const sessionMax = Math.max(0, ...ex.sets.filter(s => s.done && !s.warmup).map(s => Number(s.weight) || 0));
+          const sessionMax = Math.max(0, ...ex.sets.filter(s => s.done && !s.warmup).map(s => getSetMaxWeight(s)));
           if (sessionMax > 0 && sessionMax > prevPR) {
             newPRs.push({ name: ex.name, weight: sessionMax, prev: prevPR });
           }
@@ -1325,7 +1716,12 @@ function doGet() {
                 .map(ex => ({
                   name: ex.name,
                   group: ex.group,
-                  sets: ex.sets.filter(s => s.done).map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0, done: true, warmup: !!s.warmup }))
+                  weightMode: ex.weightMode === 'per_hand' ? 'per_hand' : 'total',
+                  sets: ex.sets.filter(s => s.done).map(s => {
+                    const obj = { weight: Number(s.weight) || 0, reps: Number(s.reps) || 0, done: true, warmup: !!s.warmup };
+                    if (Array.isArray(s.drops) && s.drops.length > 1) obj.drops = s.drops.map(p => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }));
+                    return obj;
+                  })
                 }))
                 .filter(ex => ex.sets.length > 0)
             };
@@ -1343,9 +1739,14 @@ function doGet() {
                 id: makeId(),
                 name: ex.name,
                 group: ex.group,
+                weightMode: ex.weightMode === 'per_hand' ? 'per_hand' : 'total',
                 targetReps: ex.targetReps || '',
                 note: ex.note || '',
-                sets: ex.sets.map(s => ({ id: makeId(), weight: s.weight, reps: s.reps, done: false, warmup: !!s.warmup }))
+                sets: ex.sets.map(s => {
+                  const obj = { id: makeId(), weight: s.weight, reps: s.reps, done: false, warmup: !!s.warmup };
+                  if (Array.isArray(s.drops) && s.drops.length > 1) obj.drops = s.drops.map(p => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }));
+                  return obj;
+                })
               }))
             };
             saveState();
@@ -1391,12 +1792,15 @@ function doGet() {
                       <h3 class="text-base font-bold">${escapeHtml(tpl.name)}</h3>
                       <p class="text-xs text-slate-500 dark:text-tg-muted">${tpl.exercises.length} упр.</p>
                     </div>
-                    ${tpl.custom ? `<button data-del-tpl="${tpl.id}" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-edit-tpl="${tpl.id}" type="button" title="Редактировать программу" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-500 hover:bg-sky-500/10 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      ${tpl.custom ? `<button data-del-tpl="${tpl.id}" type="button" title="Удалить программу" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                    </div>
                   </div>
                   <div class="space-y-1">
                     ${tpl.exercises.map(ex => `
                       <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-tg-border/50 last:border-0">
-                        <span class="truncate pr-2">${escapeHtml(ex.name)}</span>
+                        <span class="truncate pr-2">${escapeHtml(ex.name)}${ex.weightMode === 'per_hand' ? ' <span class="text-[10px] text-violet-400 font-semibold">(1 рука)</span>' : ''}</span>
                         <span class="text-slate-400 dark:text-tg-muted shrink-0 tabular-nums">${ex.defaultSets}×${escapeHtml(ex.targetReps || ex.defaultReps)}${ex.defaultWeight > 0 ? ` · ${ex.defaultWeight} кг` : ''}</span>
                       </div>
                     `).join('')}
@@ -1422,6 +1826,12 @@ function doGet() {
             haptic('success');
             showToast(`Загружено: ${tpl.name}`);
             setTab('workout');
+          });
+        });
+
+        container.querySelectorAll('[data-edit-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openEditTemplateModal(btn.dataset.editTpl);
           });
         });
 
@@ -1483,6 +1893,194 @@ function doGet() {
             render();
           });
         });
+      }
+
+      function openEditTemplateModal(tplId) {
+        const orig = state.templates.find(t => t.id === tplId);
+        if (!orig) return;
+        const draft = JSON.parse(JSON.stringify(orig));
+        let showAddPicker = false;
+        let addQuery = '';
+
+        function renderModal() {
+          const catalog = getAllExercisesCatalog().filter(ex =>
+            !addQuery || ex.name.toLowerCase().includes(addQuery.toLowerCase())
+          );
+          openModal(`
+            <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+              <h3 class="text-base font-bold">Редактировать программу</h3>
+              <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto flex-1">
+              <div class="space-y-1">
+                <label class="text-[11px] font-semibold text-slate-500 dark:text-tg-muted">Название программы</label>
+                <input id="etpl-name" type="text" value="${escapeHtml(draft.name)}" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm font-semibold" />
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-xs font-semibold text-slate-500 dark:text-tg-muted">Упражнения (${draft.exercises.length})</div>
+                ${draft.exercises.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3 border border-dashed border-slate-300 dark:border-tg-border rounded-xl">Список пуст — добавьте упражнение ниже</p>` : ''}
+                ${draft.exercises.map((ex, i) => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border space-y-2">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <div class="text-xs font-bold truncate flex-1">${i + 1}. ${escapeHtml(ex.name)}</div>
+                      <div class="flex items-center gap-0.5 shrink-0">
+                        <button data-etpl-up="${i}" type="button" ${i === 0 ? 'disabled' : ''} class="p-1 rounded text-slate-400 hover:text-sky-500 disabled:opacity-30" title="Выше"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                        <button data-etpl-dn="${i}" type="button" ${i === draft.exercises.length - 1 ? 'disabled' : ''} class="p-1 rounded text-slate-400 hover:text-sky-500 disabled:opacity-30" title="Ниже"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                        <button data-etpl-del="${i}" type="button" class="p-1 rounded text-slate-400 hover:text-red-500" title="Удалить"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5 items-center text-[11px]">
+                      <div class="col-span-3">
+                        <span class="block text-[9px] text-slate-400 mb-0.5">Сеты</span>
+                        <input data-etpl-field="${i}:defaultSets" type="number" min="1" max="20" value="${Number(ex.defaultSets) || 4}" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-center font-semibold tabular-nums" />
+                      </div>
+                      <div class="col-span-3">
+                        <span class="block text-[9px] text-slate-400 mb-0.5">Повт.</span>
+                        <input data-etpl-field="${i}:targetReps" type="text" value="${escapeHtml(ex.targetReps || ex.defaultReps || '8–12')}" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-center font-semibold" />
+                      </div>
+                      <div class="col-span-3">
+                        <span class="block text-[9px] text-slate-400 mb-0.5">Вес (кг)</span>
+                        <input data-etpl-field="${i}:defaultWeight" type="number" min="0" step="0.5" value="${Number(ex.defaultWeight) || 0}" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-center font-semibold tabular-nums" />
+                      </div>
+                      <div class="col-span-3 flex flex-col justify-end">
+                        <span class="block text-[9px] text-slate-400 mb-0.5">Хват</span>
+                        <button data-etpl-wmode="${i}" type="button" class="py-1 px-1 rounded-lg text-[10px] font-bold border transition ${
+                          ex.weightMode === 'per_hand'
+                            ? 'bg-violet-500/15 border-violet-500/40 text-violet-500'
+                            : 'bg-white dark:bg-tg-card border-slate-200 dark:border-tg-border text-slate-500'
+                        }">${ex.weightMode === 'per_hand' ? '1 рука' : 'Общий'}</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${!showAddPicker ? `
+                <button id="etpl-open-add" type="button" class="w-full py-2 rounded-xl border border-dashed border-sky-500/50 text-xs font-bold text-sky-600 dark:text-tg-accent hover:bg-sky-500/10 flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить упражнение
+                </button>
+              ` : `
+                <div class="p-3 rounded-xl bg-sky-500/5 border border-sky-500/30 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-sky-600 dark:text-sky-400">Добавить в программу</span>
+                    <button id="etpl-close-add" type="button" class="text-[11px] text-slate-400 hover:text-slate-200">Скрыть</button>
+                  </div>
+                  <input id="etpl-add-search" type="text" value="${escapeHtml(addQuery)}" placeholder="Поиск по базе..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs" />
+                  <div class="max-h-36 overflow-y-auto space-y-1">
+                    ${catalog.map(ex => `
+                      <button data-etpl-pick="${escapeHtml(ex.name)}::${escapeHtml(ex.group)}" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-tg-card hover:bg-sky-500/15 border border-slate-200/70 dark:border-tg-border flex items-center justify-between text-left text-xs transition">
+                        <span class="truncate pr-2 font-medium">${escapeHtml(ex.name)}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(ex.group)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="flex gap-1.5 pt-1 border-t border-slate-200/70 dark:border-tg-border">
+                    <input id="etpl-custom-name" type="text" placeholder="Или своё название..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs" />
+                    <button id="etpl-custom-add" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white text-xs font-bold shrink-0">OK</button>
+                  </div>
+                </div>
+              `}
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-tg-border flex gap-2">
+              <button data-close-modal type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">Отмена</button>
+              <button id="etpl-save" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold">Сохранить</button>
+            </div>
+          `, card => {
+            card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+            card.querySelector('#etpl-name').addEventListener('input', e => { draft.name = e.target.value; });
+
+            card.querySelectorAll('[data-etpl-up]').forEach(b => b.addEventListener('click', () => {
+              const i = Number(b.dataset.etplUp);
+              if (i <= 0) return;
+              const tmp = draft.exercises[i - 1];
+              draft.exercises[i - 1] = draft.exercises[i];
+              draft.exercises[i] = tmp;
+              renderModal();
+            }));
+
+            card.querySelectorAll('[data-etpl-dn]').forEach(b => b.addEventListener('click', () => {
+              const i = Number(b.dataset.etplDn);
+              if (i >= draft.exercises.length - 1) return;
+              const tmp = draft.exercises[i + 1];
+              draft.exercises[i + 1] = draft.exercises[i];
+              draft.exercises[i] = tmp;
+              renderModal();
+            }));
+
+            card.querySelectorAll('[data-etpl-del]').forEach(b => b.addEventListener('click', () => {
+              draft.exercises.splice(Number(b.dataset.etplDel), 1);
+              renderModal();
+            }));
+
+            card.querySelectorAll('[data-etpl-wmode]').forEach(b => b.addEventListener('click', () => {
+              const ex = draft.exercises[Number(b.dataset.etplWmode)];
+              ex.weightMode = ex.weightMode === 'per_hand' ? 'total' : 'per_hand';
+              renderModal();
+            }));
+
+            card.querySelectorAll('[data-etpl-field]').forEach(inp => inp.addEventListener('change', () => {
+              const [iStr, field] = inp.dataset.etplField.split(':');
+              const ex = draft.exercises[Number(iStr)];
+              if (!ex) return;
+              if (field === 'defaultSets') {
+                const v = Math.max(1, Math.min(20, parseInt(inp.value, 10) || 4));
+                ex.defaultSets = v;
+              } else if (field === 'defaultWeight') {
+                const v = Math.max(0, parseFloat(inp.value) || 0);
+                ex.defaultWeight = v;
+              } else if (field === 'targetReps') {
+                ex.targetReps = inp.value.trim();
+                const firstNum = parseInt(ex.targetReps, 10);
+                if (Number.isFinite(firstNum) && firstNum > 0) ex.defaultReps = firstNum;
+              }
+            }));
+
+            const openAddBtn = card.querySelector('#etpl-open-add');
+            if (openAddBtn) openAddBtn.addEventListener('click', () => { showAddPicker = true; renderModal(); });
+            const closeAddBtn = card.querySelector('#etpl-close-add');
+            if (closeAddBtn) closeAddBtn.addEventListener('click', () => { showAddPicker = false; renderModal(); });
+
+            const addSearch = card.querySelector('#etpl-add-search');
+            if (addSearch) addSearch.addEventListener('input', e => { addQuery = e.target.value; renderModal(); });
+
+            card.querySelectorAll('[data-etpl-pick]').forEach(b => b.addEventListener('click', () => {
+              const [nm, gr] = b.dataset.etplPick.split('::');
+              draft.exercises.push({ name: nm, group: gr || 'Другое', defaultSets: 4, defaultReps: 10, targetReps: '8–12', defaultWeight: 0, weightMode: 'total', note: '' });
+              addQuery = '';
+              showAddPicker = false;
+              renderModal();
+            }));
+
+            const customAddBtn = card.querySelector('#etpl-custom-add');
+            if (customAddBtn) customAddBtn.addEventListener('click', () => {
+              const nm = card.querySelector('#etpl-custom-name').value.trim();
+              if (!nm) return;
+              state.customExercises.push({ name: nm, group: 'Другое' });
+              draft.exercises.push({ name: nm, group: 'Другое', defaultSets: 4, defaultReps: 10, targetReps: '8–12', defaultWeight: 0, weightMode: 'total', note: '' });
+              addQuery = '';
+              showAddPicker = false;
+              renderModal();
+            });
+
+            card.querySelector('#etpl-save').addEventListener('click', () => {
+              const nm = (draft.name || '').trim();
+              if (!nm) { showToast('Введите название программы'); return; }
+              if (draft.exercises.length === 0) { showToast('Добавьте хотя бы одно упражнение'); return; }
+              draft.name = nm;
+              draft.dayLabel = `${draft.exercises.length} упр.`;
+              if (!draft.shortLabel || orig.custom) draft.shortLabel = nm.slice(0, 12);
+              const idx = state.templates.findIndex(t => t.id === tplId);
+              if (idx >= 0) state.templates[idx] = draft;
+              saveState();
+              haptic('success');
+              closeModal();
+              showToast('Программа обновлена!');
+              render();
+            });
+          });
+        }
+        renderModal();
       }
 
       // ---------- View: History ----------
@@ -1649,6 +2247,199 @@ function doGet() {
         render();
       }
 
+      function openDeleteConfirmModal(h) {
+        const hasSheets = isValidSheetsUrl(state.sheetsUrl);
+        openModal(`
+          <div class="p-5 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center shrink-0">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-base font-bold leading-tight">Удалить тренировку?</h3>
+                <p class="text-xs text-slate-500 dark:text-tg-muted mt-1">${escapeHtml(h.name)} · ${formatDateRu(h.date)}</p>
+              </div>
+            </div>
+            ${hasSheets ? `
+              <p class="text-xs text-slate-600 dark:text-slate-300">Удалить запись также из <b>Google Таблицы</b> или только с этого устройства?</p>
+              <div class="space-y-2">
+                <button id="del-everywhere" type="button" class="w-full py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition">Удалить везде (и из таблицы)</button>
+                <button id="del-local-only" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition">Только с устройства</button>
+                <button id="del-cancel" type="button" class="w-full py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition">Отмена</button>
+              </div>
+            ` : `
+              <div class="flex gap-2">
+                <button id="del-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">Отмена</button>
+                <button id="del-local-only" type="button" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold">Удалить</button>
+              </div>
+            `}
+          </div>
+        `, card => {
+          card.querySelector('#del-cancel').addEventListener('click', () => openHistoryDetailModal(h.id));
+          card.querySelector('#del-local-only').addEventListener('click', () => {
+            state.history = state.history.filter(x => x.id !== h.id);
+            saveState();
+            closeModal();
+            showToast('Запись удалена с устройства');
+            render();
+          });
+          const btnAll = card.querySelector('#del-everywhere');
+          if (btnAll) {
+            btnAll.addEventListener('click', async () => {
+              state.history = state.history.filter(x => x.id !== h.id);
+              saveState();
+              closeModal();
+              render();
+              showToast('Удаление из Google Таблицы...');
+              const res = await deleteRecordFromSheets(h.id);
+              if (res.ok) {
+                haptic('success');
+                showToast('Удалено с устройства и из таблицы');
+              } else {
+                showToast('Удалено локально (ошибка таблицы)');
+              }
+            });
+          }
+        });
+      }
+
+      function openEditHistoryModal(id) {
+        const orig = state.history.find(x => x.id === id);
+        if (!orig) return;
+        // Deep clone for safe editing
+        const draft = JSON.parse(JSON.stringify(orig));
+        const hasSheets = isValidSheetsUrl(state.sheetsUrl);
+
+        function renderEditModal() {
+          openModal(`
+            <div class="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold">Редактировать тренировку</h3>
+                <p class="text-[11px] text-slate-500 dark:text-tg-muted">${formatDateRu(draft.date)}</p>
+              </div>
+              <button data-close-modal type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto flex-1">
+              <input id="edit-h-name" type="text" value="${escapeHtml(draft.name)}" placeholder="Название" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm font-semibold" />
+              <textarea id="edit-h-note" rows="2" placeholder="Заметка (необязательно)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs resize-none">${escapeHtml(draft.note || '')}</textarea>
+              ${(draft.exercises || []).map((ex, exIdx) => `
+                <div class="rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-bold truncate">${escapeHtml(ex.name)}</div>
+                    <button data-edit-wmode="${exIdx}" type="button" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${
+                      ex.weightMode === 'per_hand'
+                        ? 'bg-violet-500/15 border-violet-500/40 text-violet-600 dark:text-violet-300'
+                        : 'bg-white dark:bg-tg-card border-slate-200 dark:border-tg-border text-slate-500'
+                    }">${ex.weightMode === 'per_hand' ? '1 рука' : 'Общий'}</button>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${(ex.sets || []).map((s, sIdx) => {
+                      const parts = normalizeSetParts(s);
+                      return `
+                        <div class="space-y-1 p-1.5 rounded-lg bg-white dark:bg-tg-card border ${s.warmup ? 'border-amber-500/40' : 'border-slate-200 dark:border-tg-border'}">
+                          ${parts.map((p, pIdx) => `
+                            <div class="grid grid-cols-12 gap-1.5 items-center">
+                              <div class="col-span-2 flex items-center justify-center">
+                                ${pIdx === 0 ? `<button data-edit-warm="${exIdx}:${sIdx}" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${s.warmup ? 'bg-amber-500/20 text-amber-500' : 'bg-slate-100 dark:bg-tg-card2 text-slate-500'}">${s.warmup ? 'Р' : sIdx + 1}</button>` : `<span class="text-[10px] text-sky-500 font-bold">+</span>`}
+                              </div>
+                              <input data-edit-part="${exIdx}:${sIdx}:${pIdx}:weight" type="number" inputmode="decimal" step="0.5" min="0" value="${p.weight}"
+                                class="col-span-4 text-center py-1 rounded-lg bg-slate-50 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs font-semibold tabular-nums" />
+                              <input data-edit-part="${exIdx}:${sIdx}:${pIdx}:reps" type="number" inputmode="numeric" step="1" min="0" value="${p.reps}"
+                                class="col-span-4 text-center py-1 rounded-lg bg-slate-50 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-xs font-semibold tabular-nums" />
+                              <div class="col-span-2 flex justify-center">
+                                ${pIdx === 0 && ex.sets.length > 1 ? `<button data-edit-delset="${exIdx}:${sIdx}" type="button" class="p-1 text-slate-400 hover:text-red-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <button data-edit-addset="${exIdx}" type="button" class="w-full py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-tg-border text-[11px] font-semibold text-sky-500 hover:bg-sky-500/10">+ Подход</button>
+                </div>
+              `).join('')}
+              ${hasSheets ? `
+                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs cursor-pointer">
+                  <span class="font-medium text-emerald-700 dark:text-emerald-300">Обновить запись в Google Таблице</span>
+                  <input id="edit-sync-sheets" type="checkbox" checked class="rounded accent-emerald-500 w-4 h-4" />
+                </label>
+              ` : ''}
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-tg-border flex gap-2">
+              <button id="edit-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">Отмена</button>
+              <button id="edit-save" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold">Сохранить</button>
+            </div>
+          `, card => {
+            card.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModal));
+            card.querySelector('#edit-cancel').addEventListener('click', () => openHistoryDetailModal(id));
+            card.querySelector('#edit-h-name').addEventListener('input', e => { draft.name = e.target.value; });
+            card.querySelector('#edit-h-note').addEventListener('input', e => { draft.note = e.target.value; });
+
+            card.querySelectorAll('[data-edit-wmode]').forEach(b => b.addEventListener('click', () => {
+              const ex = draft.exercises[Number(b.dataset.editWmode)];
+              ex.weightMode = ex.weightMode === 'per_hand' ? 'total' : 'per_hand';
+              renderEditModal();
+            }));
+
+            card.querySelectorAll('[data-edit-warm]').forEach(b => b.addEventListener('click', () => {
+              const [ei, si] = b.dataset.editWarm.split(':').map(Number);
+              const s = draft.exercises[ei].sets[si];
+              s.warmup = !s.warmup;
+              renderEditModal();
+            }));
+
+            card.querySelectorAll('[data-edit-part]').forEach(inp => inp.addEventListener('change', () => {
+              const [eiStr, siStr, piStr, field] = inp.dataset.editPart.split(':');
+              const s = draft.exercises[Number(eiStr)].sets[Number(siStr)];
+              const val = parseFloat(inp.value);
+              const clean = Number.isFinite(val) && val >= 0 ? val : 0;
+              const pi = Number(piStr);
+              if (Array.isArray(s.drops) && s.drops.length > 1) {
+                s.drops[pi][field] = clean;
+                if (pi === 0) s[field] = clean;
+              } else {
+                s[field] = clean;
+              }
+            }));
+
+            card.querySelectorAll('[data-edit-delset]').forEach(b => b.addEventListener('click', () => {
+              const [ei, si] = b.dataset.editDelset.split(':').map(Number);
+              draft.exercises[ei].sets.splice(si, 1);
+              renderEditModal();
+            }));
+
+            card.querySelectorAll('[data-edit-addset]').forEach(b => b.addEventListener('click', () => {
+              const ex = draft.exercises[Number(b.dataset.editAddset)];
+              const last = ex.sets[ex.sets.length - 1] || { weight: 0, reps: 10 };
+              ex.sets.push({ weight: Number(last.weight) || 0, reps: Number(last.reps) || 10, done: true, warmup: false });
+              renderEditModal();
+            }));
+
+            card.querySelector('#edit-save').addEventListener('click', async () => {
+              draft.name = (draft.name || '').trim() || orig.name;
+              draft.note = (draft.note || '').trim();
+              draft.stats = calcWorkoutStats(draft);
+              const idx = state.history.findIndex(x => x.id === id);
+              if (idx >= 0) state.history[idx] = draft;
+              saveState();
+              const shouldSync = hasSheets && !!card.querySelector('#edit-sync-sheets')?.checked;
+              closeModal();
+              render();
+              haptic('success');
+              if (shouldSync) {
+                showToast('Сохранено. Обновление Google Таблицы...');
+                const res = await updateRecordInSheets(draft);
+                if (res.ok) showToast('Обновлено и на устройстве, и в таблице');
+                else showToast('Сохранено локально (ошибка таблицы)');
+              } else {
+                showToast('Изменения сохранены');
+              }
+            });
+          });
+        }
+        renderEditModal();
+      }
+
       function openHistoryDetailModal(id) {
         const h = state.history.find(x => x.id === id);
         if (!h) return;
@@ -1664,7 +2455,10 @@ function doGet() {
             ${h.note ? `<div class="p-3 rounded-xl bg-sky-500/10 text-xs text-slate-700 dark:text-slate-200">${escapeHtml(h.note)}</div>` : ''}
             ${(h.exercises || []).map(ex => `
               <div class="rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border p-3 space-y-1.5">
-                <div class="text-sm font-bold">${escapeHtml(ex.name)}</div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-bold">${escapeHtml(ex.name)}</div>
+                  ${ex.weightMode === 'per_hand' ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-500 text-[10px] font-semibold shrink-0">1 рука ×2</span>` : ''}
+                </div>
                 <div class="flex flex-wrap gap-1.5">
                   ${(() => {
                     let wi = 0, ri = 0;
@@ -1673,19 +2467,22 @@ function doGet() {
                       const cls = s.warmup
                         ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400'
                         : 'bg-white dark:bg-tg-card border-slate-200 dark:border-tg-border';
-                      return `<span class="px-2 py-1 rounded-lg border text-[11px] font-semibold tabular-nums ${cls}">${tag}: ${s.weight} кг × ${s.reps}</span>`;
+                      return `<span class="px-2 py-1 rounded-lg border text-[11px] font-semibold tabular-nums ${cls}">${tag}: ${formatSetPartsInline(s)}</span>`;
                     }).join('');
                   })()}
                 </div>
               </div>
             `).join('')}
           </div>
-          <div class="p-4 border-t border-slate-200 dark:border-tg-border flex gap-2">
+          <div class="p-4 border-t border-slate-200 dark:border-tg-border flex gap-1.5">
             <button id="hist-delete" type="button" title="Удалить" class="p-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 transition shrink-0">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
-            <button id="hist-copy" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-sky-500/15 hover:text-sky-500 text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
-              <i data-lucide="copy" class="w-4 h-4"></i> Скопировать
+            <button id="hist-edit" type="button" title="Редактировать" class="p-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-amber-500/15 hover:text-amber-500 transition shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button id="hist-copy" type="button" title="Скопировать отчёт" class="p-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 hover:bg-sky-500/15 hover:text-sky-500 transition shrink-0">
+              <i data-lucide="copy" class="w-4 h-4"></i>
             </button>
             <button id="hist-repeat" type="button" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold transition">Повторить</button>
           </div>
@@ -1694,12 +2491,11 @@ function doGet() {
           card.querySelector('#hist-copy').addEventListener('click', () => {
             copyTextToClipboard(formatWorkoutForClipboard(h), 'Отчёт скопирован в буфер!');
           });
+          card.querySelector('#hist-edit').addEventListener('click', () => {
+            openEditHistoryModal(id);
+          });
           card.querySelector('#hist-delete').addEventListener('click', () => {
-            state.history = state.history.filter(x => x.id !== id);
-            saveState();
-            closeModal();
-            showToast('Запись удалена');
-            render();
+            openDeleteConfirmModal(h);
           });
           card.querySelector('#hist-repeat').addEventListener('click', () => {
             state.activeWorkout = {
@@ -1712,7 +2508,12 @@ function doGet() {
                 id: makeId(),
                 name: ex.name,
                 group: ex.group || 'Другое',
-                sets: (ex.sets || []).map(s => ({ id: makeId(), weight: s.weight, reps: s.reps, done: false, warmup: !!s.warmup }))
+                weightMode: ex.weightMode === 'per_hand' ? 'per_hand' : 'total',
+                sets: (ex.sets || []).map(s => {
+                  const obj = { id: makeId(), weight: s.weight, reps: s.reps, done: false, warmup: !!s.warmup };
+                  if (Array.isArray(s.drops) && s.drops.length > 1) obj.drops = s.drops.map(p => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }));
+                  return obj;
+                })
               }))
             };
             syncWorkoutInterval();
@@ -1841,7 +2642,7 @@ function doGet() {
           if (!ex) return;
           const workSets = ex.sets.filter(s => !s.warmup);
           const pool = workSets.length > 0 ? workSets : ex.sets;
-          const maxW = Math.max(0, ...pool.map(s => Number(s.weight) || 0));
+          const maxW = Math.max(0, ...pool.map(s => getSetMaxWeight(s)));
           exPoints.push({
             label: new Date(h.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
             value: maxW
