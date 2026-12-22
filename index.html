@@ -46,13 +46,27 @@
     * { -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
+      height: 100lvh;
       overflow: hidden;
       margin: 0;
       padding: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
     }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       overscroll-behavior: none;
+    }
+    #app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      height: 100dvh;
+      height: 100lvh;
     }
     .app-shell-scroll {
       -webkit-overflow-scrolling: touch;
@@ -87,6 +101,7 @@
     }
     .safe-pb { padding-bottom: 1.5rem; }
     .nav-safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    nav .grid { min-height: 4rem; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; }
@@ -113,7 +128,7 @@
   </style>
 </head>
 <body class="transition-colors duration-200">
-  <div id="app" class="fixed inset-0 mx-auto max-w-lg w-full flex flex-col overflow-hidden bg-slate-100 dark:bg-tg-bg">
+  <div id="app" class="mx-auto max-w-lg w-full flex flex-col overflow-hidden bg-slate-100 dark:bg-tg-bg">
     <!-- Top Header -->
     <header class="shrink-0 z-30 bg-white/95 dark:bg-tg-bg/95 backdrop-blur-md border-b border-slate-200 dark:border-tg-border px-4 pb-3 safe-pt-header flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -407,8 +422,15 @@
       // ---------- Theme & Audio ----------
       function applyTheme() {
         const html = document.documentElement;
-        if (state.theme === 'dark') html.classList.add('dark');
-        else html.classList.remove('dark');
+        if (state.theme === 'dark') {
+          html.classList.add('dark');
+          const tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#0b1120');
+        } else {
+          html.classList.remove('dark');
+          const tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#ffffff');
+        }
         const btn = document.getElementById('btn-theme-toggle');
         if (btn) btn.innerHTML = `<i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
         updateSheetsStatusDot();
