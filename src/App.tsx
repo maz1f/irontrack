@@ -10,11 +10,13 @@ import { BASE_EXERCISES, createDemoHistory, DEFAULT_TEMPLATES, getDefaultTemplat
 import { ActiveWorkout, CatalogExercise, TabId, ThemeMode, WorkoutRecord, WorkoutTemplate } from './types';
 import { deleteRecordFromSheets, isValidSheetsUrl, pushRecordsToSheets, updateRecordInSheets } from './utils/sheets';
 import { haptic, initTelegram, loadPersistedState, savePersistedState } from './utils/storage';
+import { useBackHandler } from './utils/useBackHandler';
 import { buildWorkoutFromTemplate, copyTextToClipboard, formatWorkoutForClipboard, makeId } from './utils/workout';
 
 export default function App() {
   const initial = useMemo(() => loadPersistedState(), []);
   const [activeTab, setActiveTab] = useState<TabId>('workout');
+  const [tabResetKey, setTabResetKey] = useState(0);
   const [theme, setTheme] = useState<ThemeMode>(initial?.theme || 'dark');
   const [templates, setTemplates] = useState<WorkoutTemplate[]>(
     Array.isArray(initial?.templates) && initial.templates.length > 0 ? initial.templates : DEFAULT_TEMPLATES
@@ -37,6 +39,8 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const mainRef = useRef<HTMLElement>(null);
+
+  useBackHandler(sheetsOpen, () => setSheetsOpen(false));
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -83,6 +87,9 @@ export default function App() {
     if (tab !== activeTab) {
       setActiveTab(tab);
       if (mainRef.current) mainRef.current.scrollTop = 0;
+    } else {
+      setTabResetKey((k) => k + 1);
+      if (mainRef.current) mainRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
     haptic('light');
   };
@@ -182,6 +189,7 @@ export default function App() {
             history={history}
             catalog={catalog}
             prefillFromLast={prefillFromLast}
+            resetKey={tabResetKey}
             onChangeWorkout={setActiveWorkout}
             onSelectTemplate={(tpl) => {
               if (activeWorkout.templateId === tpl.id) return;
@@ -204,6 +212,7 @@ export default function App() {
           <TemplatesView
             templates={templates}
             catalog={catalog}
+            resetKey={tabResetKey}
             onStartTemplate={handleStartTemplate}
             onSaveTemplate={handleSaveTemplate}
             onDeleteTemplate={(id) => setTemplates((prev) => prev.filter((x) => x.id !== id))}
@@ -215,6 +224,7 @@ export default function App() {
           <HistoryView
             history={history}
             sheetsUrl={sheetsUrl}
+            resetKey={tabResetKey}
             onGoWorkout={() => handleSelectTab('workout')}
             onLoadDemo={() => { setHistory(createDemoHistory()); showToast('Загружены демо-данные (6 тренировок)'); }}
             onRepeatWorkout={(h) => {
