@@ -166,7 +166,7 @@ export default function App() {
         onOpenSheets={() => setSheetsOpen(true)}
       />
 
-      <main ref={mainRef} className="flex-1 min-h-0 overflow-y-auto app-scroll px-4 pt-4 pb-6">
+      <main ref={mainRef} className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden app-scroll px-4 pt-4 pb-6">
         {activeTab === 'workout' && (
           <WorkoutView
             workout={activeWorkout}

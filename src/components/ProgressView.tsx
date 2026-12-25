@@ -135,7 +135,7 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
         </div>
       ) : (
         <>
-          <div className="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-3 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold">Упражнение</span>
               <select
@@ -150,11 +150,11 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
                 ))}
               </select>
             </div>
-            <div className="h-56 w-full">
+            <div className="h-56 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={weightData}>
                   <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                  <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} />
+                  <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} minTickGap={24} />
                   <YAxis tick={{ fill: axisColor, fontSize: 10 }} domain={['auto', 'auto']} />
                   <Tooltip
                     contentStyle={tooltipStyle}
@@ -169,13 +169,13 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border p-4 space-y-2 min-w-0 overflow-hidden">
             <div className="text-xs font-bold">Тоннаж по тренировкам (кг)</div>
-            <div className="h-52 w-full">
+            <div className="h-52 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={volumeData}>
                   <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} />
+                  <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} minTickGap={24} />
                   <YAxis tick={{ fill: axisColor, fontSize: 10 }} />
                   <Tooltip
                     contentStyle={tooltipStyle}
