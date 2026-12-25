@@ -12,7 +12,7 @@ export function makeId(): string {
   return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 }
 
-export function normalizeSetParts(s: { weight: number | null; reps: number | null; drops?: SetPart[] }): { weight: number; reps: number }[] {
+export function normalizeSetParts(s: { weight: number; reps: number; drops?: SetPart[] }): SetPart[] {
   if (Array.isArray(s.drops) && s.drops.length > 0) {
     return s.drops.map((p) => ({ weight: Number(p.weight) || 0, reps: Number(p.reps) || 0 }));
   }
@@ -20,25 +20,25 @@ export function normalizeSetParts(s: { weight: number | null; reps: number | nul
 }
 
 export function calcSetVolume(
-  s: { weight: number | null; reps: number | null; drops?: SetPart[] },
+  s: { weight: number; reps: number; drops?: SetPart[] },
   weightMode?: WeightMode
 ): number {
   const mult = weightMode === 'per_hand' ? 2 : 1;
   return normalizeSetParts(s).reduce((sum, p) => sum + p.weight * mult * p.reps, 0);
 }
 
-export function getSetMaxWeight(s: { weight: number | null; reps: number | null; drops?: SetPart[] }): number {
+export function getSetMaxWeight(s: { weight: number; reps: number; drops?: SetPart[] }): number {
   return Math.max(0, ...normalizeSetParts(s).map((p) => p.weight));
 }
 
-export function formatSetPartsInline(s: { weight: number | null; reps: number | null; drops?: SetPart[] }): string {
+export function formatSetPartsInline(s: { weight: number; reps: number; drops?: SetPart[] }): string {
   return normalizeSetParts(s)
     .map((p) => `${p.weight > 0 ? p.weight + ' кг' : 'свой вес'} × ${p.reps}`)
     .join(' + ');
 }
 
 export function calcWorkoutStats(
-  exercises: Array<{ weightMode?: WeightMode; sets: Array<{ weight: number | null; reps: number | null; done: boolean; warmup?: boolean; drops?: SetPart[] }> }>
+  exercises: Array<{ weightMode?: WeightMode; sets: Array<{ weight: number; reps: number; done: boolean; warmup?: boolean; drops?: SetPart[] }> }>
 ): WorkoutStats {
   let totalSets = 0;
   let doneSets = 0;

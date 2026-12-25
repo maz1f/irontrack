@@ -8,6 +8,7 @@ import {
   pushRecordsToSheets,
 } from '../utils/sheets';
 import { copyTextToClipboard } from '../utils/workout';
+import { Modal } from './Modal';
 
 interface SheetsModalProps {
   sheetsUrl: string;
@@ -82,11 +83,7 @@ export function SheetsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4" onClick={onClose}>
-      <div
-        className="w-full sm:max-w-md max-h-[88vh] bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal onClose={onClose}>
         <div className="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
@@ -102,7 +99,7 @@ export function SheetsModal({
           </button>
         </div>
 
-        <div className="p-4 space-y-3.5 overflow-y-auto flex-1 text-xs">
+        <div className="p-4 space-y-3.5 overflow-y-auto flex-1 modal-scroll text-xs">
           <div className="space-y-1.5">
             <label className="font-semibold text-slate-600 dark:text-slate-300">URL веб-приложения Apps Script</label>
             <input
@@ -161,7 +158,6 @@ export function SheetsModal({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

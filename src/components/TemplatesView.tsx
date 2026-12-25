@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { CatalogExercise, WorkoutTemplate } from '../types';
-import { useBackHandler } from '../utils/useBackHandler';
-import { NumberInput } from './NumberInput';
+import { Modal } from './Modal';
 
 interface TemplatesViewProps {
   templates: WorkoutTemplate[];
   catalog: CatalogExercise[];
-  resetKey: number;
   onStartTemplate: (tpl: WorkoutTemplate) => void;
   onSaveTemplate: (tpl: WorkoutTemplate) => void;
   onDeleteTemplate: (id: string) => void;
@@ -18,7 +16,6 @@ interface TemplatesViewProps {
 export function TemplatesView({
   templates,
   catalog,
-  resetKey,
   onStartTemplate,
   onSaveTemplate,
   onDeleteTemplate,
@@ -33,19 +30,6 @@ export function TemplatesView({
   const [showAdd, setShowAdd] = useState(false);
   const [customExName, setCustomExName] = useState('');
 
-  // Reset inner views on active tab re-tap
-  useEffect(() => {
-    setEditing(null);
-    setCreating(false);
-  }, [resetKey]);
-
-  // Browser Back / iOS swipe-back
-  useBackHandler(Boolean(editing || creating), () => {
-    if (showAdd) setShowAdd(false);
-    else if (editing) setEditing(null);
-    else if (creating) setCreating(false);
-  });
-
   const openEdit = (tpl: WorkoutTemplate) => {
     setEditing(JSON.parse(JSON.stringify(tpl)));
     setShowAdd(false);
@@ -57,20 +41,11 @@ export function TemplatesView({
     const nm = editing.name.trim();
     if (!nm) return onToast('Введите название программы');
     if (editing.exercises.length === 0) return onToast('Добавьте хотя бы одно упражнение');
-    for (const ex of editing.exercises) {
-      if (ex.defaultSets === null || ex.defaultSets < 1) return onToast(`Укажите количество сетов: ${ex.name}`);
-      if (!(ex.targetReps || '').trim()) return onToast(`Укажите повторения: ${ex.name}`);
-    }
     onSaveTemplate({
       ...editing,
       name: nm,
       dayLabel: `${editing.exercises.length} упр.`,
       shortLabel: editing.custom ? nm.slice(0, 12) : editing.shortLabel || nm.slice(0, 12),
-      exercises: editing.exercises.map((ex) => ({
-        ...ex,
-        defaultSets: ex.defaultSets ?? 4,
-        defaultWeight: ex.defaultWeight ?? 0,
-      })),
     });
     setEditing(null);
     onToast('Программа обновлена!');
@@ -166,8 +141,8 @@ export function TemplatesView({
                     )}
                   </span>
                   <span className="text-slate-400 dark:text-tg-muted shrink-0 tabular-nums">
-                    {ex.defaultSets ?? 4}×{ex.targetReps || ex.defaultReps}
-                    {(ex.defaultWeight ?? 0) > 0 ? ` · ${ex.defaultWeight} кг` : ''}
+                    {ex.defaultSets}×{ex.targetReps || ex.defaultReps}
+                    {ex.defaultWeight > 0 ? ` · ${ex.defaultWeight} кг` : ''}
                   </span>
                 </div>
               ))}
@@ -184,20 +159,15 @@ export function TemplatesView({
         ))}
       </div>
 
-      {/* Create Template Modal */}
       {creating && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4" onClick={() => setCreating(false)}>
-          <div className="w-full sm:max-w-md max-h-[85dvh] bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="shrink-0 p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between gap-2">
-              <button type="button" onClick={() => setCreating(false)} className="p-1.5 -ml-1 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2">
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <h3 className="text-base font-bold flex-1 truncate">Новая программа</h3>
-              <button type="button" onClick={handleCreate} className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold shrink-0">
-                Сохранить
+        <Modal onClose={() => setCreating(false)}>
+            <div className="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+              <h3 className="text-base font-bold">Новая программа</h3>
+              <button type="button" onClick={() => setCreating(false)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2">
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3 overflow-y-auto flex-1 min-h-0">
+            <div className="p-4 space-y-3 overflow-y-auto flex-1 modal-scroll">
               <input
                 type="text"
                 value={newName}
@@ -206,7 +176,7 @@ export function TemplatesView({
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-bg border border-slate-200 dark:border-tg-border text-sm"
               />
               <div className="text-xs font-semibold text-slate-500 dark:text-tg-muted">Выберите упражнения:</div>
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 max-h-60 overflow-y-auto">
                 {catalog.map((ex, i) => (
                   <label key={`${ex.name}_${i}`} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-tg-bg/60 border border-slate-200/70 dark:border-tg-border cursor-pointer">
                     <div className="flex items-center gap-2 min-w-0">
@@ -222,31 +192,23 @@ export function TemplatesView({
                   </label>
                 ))}
               </div>
-            </div>
-            <div className="shrink-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-tg-border bg-white dark:bg-tg-card">
               <button type="button" onClick={handleCreate} className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold">
                 Сохранить программу
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
-      {/* Edit Template Modal (Save button visible in BOTH header and fixed safe-area footer!) */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4" onClick={() => setEditing(null)}>
-          <div className="w-full sm:max-w-md max-h-[85dvh] bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="shrink-0 p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between gap-2">
-              <button type="button" onClick={() => setEditing(null)} className="p-1.5 -ml-1 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2" title="Назад">
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <h3 className="text-base font-bold flex-1 truncate">Редактировать</h3>
-              <button type="button" onClick={handleSaveEdit} className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">
-                Сохранить
+        <Modal onClose={() => setEditing(null)}>
+            <div className="p-4 border-b border-slate-200 dark:border-tg-border flex items-center justify-between">
+              <h3 className="text-base font-bold">Редактировать программу</h3>
+              <button type="button" onClick={() => setEditing(null)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-tg-card2">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 space-y-3 overflow-y-auto flex-1 min-h-0">
+            <div className="p-4 space-y-3 overflow-y-auto flex-1 modal-scroll">
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-500 dark:text-tg-muted">Название программы</label>
                 <input
@@ -303,13 +265,14 @@ export function TemplatesView({
                     <div className="grid grid-cols-12 gap-1.5 items-center text-[11px]">
                       <div className="col-span-3">
                         <span className="block text-[9px] text-slate-400 mb-0.5">Сеты</span>
-                        <NumberInput
-                          inputMode="numeric"
+                        <input
+                          type="number"
                           min={1}
+                          max={20}
                           value={ex.defaultSets}
-                          onChangeValue={(val) => {
+                          onChange={(e) => {
                             const next = [...editing.exercises];
-                            next[i] = { ...ex, defaultSets: val === null ? null : Math.min(20, val) };
+                            next[i] = { ...ex, defaultSets: Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 4)) };
                             setEditing({ ...editing, exercises: next });
                           }}
                           className="w-full px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-center font-semibold tabular-nums"
@@ -319,7 +282,7 @@ export function TemplatesView({
                         <span className="block text-[9px] text-slate-400 mb-0.5">Повт.</span>
                         <input
                           type="text"
-                          value={ex.targetReps ?? String(ex.defaultReps)}
+                          value={ex.targetReps || String(ex.defaultReps)}
                           onChange={(e) => {
                             const val = e.target.value;
                             const firstNum = parseInt(val, 10);
@@ -332,14 +295,14 @@ export function TemplatesView({
                       </div>
                       <div className="col-span-3">
                         <span className="block text-[9px] text-slate-400 mb-0.5">Вес (кг)</span>
-                        <NumberInput
-                          inputMode="decimal"
-                          step="0.5"
+                        <input
+                          type="number"
                           min={0}
+                          step={0.5}
                           value={ex.defaultWeight}
-                          onChangeValue={(val) => {
+                          onChange={(e) => {
                             const next = [...editing.exercises];
-                            next[i] = { ...ex, defaultWeight: val };
+                            next[i] = { ...ex, defaultWeight: Math.max(0, parseFloat(e.target.value) || 0) };
                             setEditing({ ...editing, exercises: next });
                           }}
                           className="w-full px-2 py-1 rounded-lg bg-white dark:bg-tg-card border border-slate-200 dark:border-tg-border text-center font-semibold tabular-nums"
@@ -381,7 +344,7 @@ export function TemplatesView({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-sky-600 dark:text-sky-400">Добавить в программу</span>
                     <button type="button" onClick={() => setShowAdd(false)} className="text-[11px] text-slate-400">
-                      <X className="w-3.5 h-3.5" />
+                      Скрыть
                     </button>
                   </div>
                   <input
@@ -441,7 +404,7 @@ export function TemplatesView({
               )}
             </div>
 
-            <div className="shrink-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-tg-border bg-white dark:bg-tg-card flex gap-2">
+            <div className="p-4 border-t border-slate-200 dark:border-tg-border flex gap-2">
               <button type="button" onClick={() => setEditing(null)} className="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-tg-card2 text-sm font-semibold">
                 Отмена
               </button>
@@ -449,8 +412,7 @@ export function TemplatesView({
                 Сохранить
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

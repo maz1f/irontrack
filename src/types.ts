@@ -3,14 +3,14 @@ export type ThemeMode = 'dark' | 'light';
 export type WeightMode = 'total' | 'per_hand';
 
 export interface SetPart {
-  weight: number | null;
-  reps: number | null;
+  weight: number;
+  reps: number;
 }
 
 export interface WorkoutSet {
   id: string;
-  weight: number | null;
-  reps: number | null;
+  weight: number;
+  reps: number;
   done: boolean;
   warmup?: boolean;
   drops?: SetPart[];
@@ -40,10 +40,10 @@ export interface ActiveWorkout {
 export interface TemplateExercise {
   name: string;
   group: string;
-  defaultSets: number | null;
+  defaultSets: number;
   defaultReps: number;
   targetReps?: string;
-  defaultWeight: number | null;
+  defaultWeight: number;
   weightMode?: WeightMode;
   note?: string;
 }
@@ -71,8 +71,8 @@ export interface HistoryExercise {
   group: string;
   weightMode?: WeightMode;
   sets: Array<{
-    weight: number | null;
-    reps: number | null;
+    weight: number;
+    reps: number;
     done: boolean;
     warmup?: boolean;
     drops?: SetPart[];

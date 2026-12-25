@@ -33,13 +33,23 @@ html:not(.dark) body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--app-h, 100%);
   overflow: hidden;
 }
 
 .app-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+}
+
+.modal-sheet {
+  max-height: 88vh;
+  max-height: calc(100dvh - 1rem);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);
+}
+
+.modal-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .safe-pt-header {

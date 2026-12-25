@@ -66,6 +66,16 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
 
   const axisColor = theme === 'dark' ? '#94a3b8' : '#475569';
   const gridColor = theme === 'dark' ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
+  const tooltipStyle = {
+    backgroundColor: theme === 'dark' ? '#131c31' : '#ffffff',
+    border: `1px solid ${theme === 'dark' ? '#24324d' : '#e2e8f0'}`,
+    borderRadius: '12px',
+    color: theme === 'dark' ? '#f1f5f9' : '#0f172a',
+    fontSize: '11px',
+    boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+  };
+  const tooltipLabelStyle = { color: axisColor, fontWeight: 600, marginBottom: 2 };
+  const tooltipItemStyle = { color: theme === 'dark' ? '#f1f5f9' : '#0f172a', padding: 0 };
 
   const handleExportJson = () => {
     try {
@@ -146,8 +156,14 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
                   <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                   <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} />
                   <YAxis tick={{ fill: axisColor, fontSize: 10 }} domain={['auto', 'auto']} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="weight" stroke="#2ea6ff" strokeWidth={2.5} dot={{ r: 4, fill: '#2ea6ff' }} />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    labelStyle={tooltipLabelStyle}
+                    itemStyle={tooltipItemStyle}
+                    formatter={(value) => `${Number(value).toLocaleString('ru-RU')} кг`}
+                    cursor={{ stroke: gridColor, strokeWidth: 1 }}
+                  />
+                  <Line type="monotone" dataKey="weight" name="Макс. вес" stroke="#2ea6ff" strokeWidth={2.5} dot={{ r: 4, fill: '#2ea6ff' }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -161,8 +177,14 @@ export function ProgressView({ history, templates, theme, onLoadDemo, onToast }:
                   <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="date" tick={{ fill: axisColor, fontSize: 10 }} />
                   <YAxis tick={{ fill: axisColor, fontSize: 10 }} />
-                  <Tooltip />
-                  <Bar dataKey="volume" fill="#22c55e" radius={[8, 8, 0, 0]} />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    labelStyle={tooltipLabelStyle}
+                    itemStyle={tooltipItemStyle}
+                    formatter={(value) => `${Number(value).toLocaleString('ru-RU')} кг`}
+                    cursor={{ fill: gridColor }}
+                  />
+                  <Bar dataKey="volume" name="Тоннаж" fill="#22c55e" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
